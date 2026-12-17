@@ -6,21 +6,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.CountryField
@@ -57,48 +57,6 @@ fun PhoneNumberScreen(
     canUsePasskeys: Boolean = false,
 ) {
     val submit = { onEvent(AuthEvent.SubmitPhoneNumber) }
-    val fields = @Composable {
-        val shape = if (state.isChangingNumber) TextFieldDefaults.shape else MaterialTheme.shapes.large
-        val colors =
-            if (state.isChangingNumber) {
-                TextFieldDefaults.colors()
-            } else {
-                val scheme = MaterialTheme.colorScheme
-                TextFieldDefaults.colors(
-                    unfocusedContainerColor = scheme.surfaceContainerHigh,
-                    focusedContainerColor = scheme.secondaryContainer,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    errorIndicatorColor = Color.Transparent,
-                )
-            }
-        CountryField(
-            shape = shape,
-            colors = colors,
-            country = state.country,
-            isPickerOpen = state.countryPicker != null,
-            onOpenPicker = { onEvent(AuthEvent.OpenCountryPicker) },
-        )
-        PhoneNumberFields(
-            shape = shape,
-            colors = colors,
-            callingCode = state.callingCode,
-            number = state.number,
-            numberFormat = state.numberFormat,
-            error = state.error?.let { errorText(it) } ?: phoneTooShortText(state),
-            onCallingCodeChange = { onEvent(AuthEvent.CallingCodeChanged(it)) },
-            onNumberChange = { onEvent(AuthEvent.PhoneNumberChanged(it)) },
-            onDone = submit,
-        )
-        // Only while TDLib waits for a phone number, which signing in with a passkey replaces.
-        if (canUsePasskeys && !state.isChangingNumber) {
-            PasskeySignInOption(
-                enabled = canSubmit,
-                inProgress = pendingAction == AuthAction.SignInWithPasskey,
-                onClick = { onEvent(AuthEvent.SignInWithPasskey) },
-            )
-        }
-    }
     val nextEnabled = canSubmit && state.callingCode.isNotEmpty() && state.number.isNotEmpty()
     val requestQr = { onEvent(AuthEvent.LogInWithQrCode) }
     if (state.isChangingNumber) {
@@ -125,7 +83,20 @@ fun PhoneNumberScreen(
                 )
             },
         ) {
-            fields()
+            CountryField(
+                country = state.country,
+                isPickerOpen = state.countryPicker != null,
+                onOpenPicker = { onEvent(AuthEvent.OpenCountryPicker) },
+            )
+            PhoneNumberFields(
+                callingCode = state.callingCode,
+                number = state.number,
+                numberFormat = state.numberFormat,
+                error = state.error?.let { errorText(it) } ?: phoneTooShortText(state),
+                onCallingCodeChange = { onEvent(AuthEvent.CallingCodeChanged(it)) },
+                onNumberChange = { onEvent(AuthEvent.PhoneNumberChanged(it)) },
+                onDone = submit,
+            )
         }
     } else {
         AuthPaneLayout(
@@ -133,11 +104,11 @@ fun PhoneNumberScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             centerVertically = true,
             header = {
-                Illustration(Illustrations.s10a)
+                Illustration(Illustrations.s10a, Modifier.widthIn(max = 88.dp))
                 Text(
                     stringResource(R.string.auth_phone_description),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
@@ -167,7 +138,14 @@ fun PhoneNumberScreen(
                 }
             },
         ) {
-            fields()
+            LoginPhoneInput(state, canSubmit, onEvent)
+            if (canUsePasskeys) {
+                PasskeySignInOption(
+                    enabled = canSubmit,
+                    inProgress = pendingAction == AuthAction.SignInWithPasskey,
+                    onClick = { onEvent(AuthEvent.SignInWithPasskey) },
+                )
+            }
         }
     }
     state.countryPicker?.let { picker -> CountryPicker(picker, onEvent) }
