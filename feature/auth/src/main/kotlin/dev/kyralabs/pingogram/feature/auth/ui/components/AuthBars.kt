@@ -70,6 +70,7 @@ internal fun AuthTopBar(
     TopAppBar(
         modifier = modifier,
         actions = actions,
+        subtitle = {},
         titleHorizontalAlignment = if (phoneLogin) Alignment.CenterHorizontally else Alignment.Start,
         // The status and the back arrow cross-fade as they come and go (docs/DESIGN_SYSTEM.md §5).
         title = {
