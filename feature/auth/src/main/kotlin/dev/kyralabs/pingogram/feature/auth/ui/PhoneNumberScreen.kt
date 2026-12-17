@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -104,7 +105,9 @@ fun PhoneNumberScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             centerVertically = true,
             header = {
-                Illustration(Illustrations.s10a, Modifier.widthIn(max = 88.dp))
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Illustration(Illustrations.s10a, Modifier.widthIn(max = 152.dp))
+                }
                 Text(
                     stringResource(R.string.auth_phone_description),
                     textAlign = TextAlign.Center,
