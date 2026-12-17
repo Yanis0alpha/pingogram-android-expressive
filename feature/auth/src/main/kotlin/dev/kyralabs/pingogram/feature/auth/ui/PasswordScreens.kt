@@ -1,16 +1,22 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
@@ -18,10 +24,10 @@ import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthCodeField
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthNotice
+import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPasswordField
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthStepLayout
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.EmailOtpCode
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
@@ -37,27 +43,30 @@ fun PasswordScreen(
     onEvent: (AuthEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AuthStepLayout(
-        title = stringResource(R.string.auth_password_title),
-        illustration = Illustrations.s10c,
-        description = stringResource(R.string.auth_password_description),
-        isError = state.error != null,
+    val submit = { onEvent(AuthEvent.SubmitPassword) }
+    AuthPaneLayout(
         modifier = modifier,
-        primaryAction = {
-            AuthPrimaryButton(
-                text = stringResource(R.string.auth_next),
-                onClick = { onEvent(AuthEvent.SubmitPassword) },
-                enabled = canSubmit && state.password.isNotEmpty(),
-                inProgress = pendingAction == AuthAction.SubmitPassword,
-                progressText = stringResource(R.string.auth_checking),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        centerVertically = true,
+        header = {
+            Illustration(Illustrations.s10c, Modifier.widthIn(max = 152.dp))
+            Text(
+                stringResource(R.string.auth_password_description),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
-        secondaryAction = {
-            AuthTextButton(
-                text = stringResource(R.string.auth_forgot_password),
-                onClick = { onEvent(AuthEvent.ForgotPassword) },
-                enabled = canSubmit,
-                inProgress = pendingAction == AuthAction.RequestPasswordRecovery,
+        actions = {
+            LoginActions(
+                alternative = stringResource(R.string.auth_forgot_password),
+                onAlternative = { onEvent(AuthEvent.ForgotPassword) },
+                alternativeEnabled = canSubmit,
+                alternativePending = pendingAction == AuthAction.RequestPasswordRecovery,
+                nextEnabled = canSubmit && state.password.isNotEmpty(),
+                nextPending = pendingAction == AuthAction.SubmitPassword,
+                nextProgressText = stringResource(R.string.auth_checking),
+                submit = submit,
             )
         },
     ) {
@@ -73,7 +82,7 @@ fun PasswordScreen(
                         it,
                     )
                 },
-            onDone = { onEvent(AuthEvent.SubmitPassword) },
+            onDone = submit,
         )
         if (state.showNoRecoveryEmailInfo) {
             AuthNotice(text = stringResource(R.string.auth_password_no_recovery_email))

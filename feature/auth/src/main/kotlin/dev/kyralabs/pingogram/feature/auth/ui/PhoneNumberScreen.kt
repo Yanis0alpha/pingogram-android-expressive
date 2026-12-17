@@ -103,6 +103,7 @@ internal fun LoginActions(
     submit: () -> Unit,
     alternativeEnabled: Boolean = true,
     alternativePending: Boolean = false,
+    nextProgressText: String? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
@@ -123,6 +124,7 @@ internal fun LoginActions(
             onClick = submit,
             enabled = nextEnabled,
             inProgress = nextPending,
+            progressText = nextProgressText,
             modifier = Modifier.weight(1f).fillMaxHeight(),
             shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
         )

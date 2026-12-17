@@ -223,6 +223,7 @@ fun AuthScreen(
                         is AuthStepUiState.PhoneNumber ->
                             if (step.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title
                         is AuthStepUiState.Code -> R.string.auth_code_title
+                        is AuthStepUiState.Password -> R.string.auth_password_title
                         else -> null
                     },
                 onBack = if (state.canGoBack) ({ onEvent(AuthEvent.Back) }) else null,

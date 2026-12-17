@@ -35,6 +35,15 @@ import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.AuthStepUiState
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
+@Composable
+private fun loginFieldColors() =
+    TextFieldDefaults.colors(
+        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+        unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+        focusedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
+
 /**
  * A login code field (`docs/DESIGN_SYSTEM.md` §6: M3 `TextField`): digit codes centered in the verification code
  * style (`headlineSmall`, tabular figures, wider tracking, §3.3) with a numeric keyboard, word and phrase codes in
@@ -61,12 +70,7 @@ internal fun AuthCodeField(
         shape = if (rounded) MaterialTheme.shapes.large else TextFieldDefaults.shape,
         colors =
             if (rounded) {
-                TextFieldDefaults.colors(
-                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                )
+                loginFieldColors()
             } else {
                 TextFieldDefaults.colors()
             },
@@ -116,6 +120,8 @@ internal fun AuthPasswordField(
     val support = error ?: supportingText
     TextField(
         value = value,
+        shape = if (isNewPassword) TextFieldDefaults.shape else MaterialTheme.shapes.large,
+        colors = if (isNewPassword) TextFieldDefaults.colors() else loginFieldColors(),
         onValueChange = onValueChange,
         modifier =
             modifier
