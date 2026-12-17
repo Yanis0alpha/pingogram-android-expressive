@@ -116,29 +116,15 @@ fun PhoneNumberScreen(
                 )
             },
             actions = {
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                ) {
-                    val leading = ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    val trailing = ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    AuthPrimaryButton(
-                        text = stringResource(R.string.auth_qr_login),
-                        onClick = requestQr,
-                        enabled = canSubmit,
-                        inProgress = pendingAction == AuthAction.RequestQrCode,
-                        modifier = Modifier.weight(1.6f).fillMaxHeight(),
-                        shapes = ButtonShapes(leading.shape, leading.pressedShape),
-                    )
-                    AuthPrimaryButton(
-                        text = stringResource(R.string.auth_next),
-                        onClick = submit,
-                        enabled = nextEnabled,
-                        inProgress = pendingAction == AuthAction.SubmitPhoneNumber,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
-                    )
-                }
+                LoginActions(
+                    alternative = stringResource(R.string.auth_qr_login),
+                    onAlternative = requestQr,
+                    alternativeEnabled = canSubmit,
+                    alternativePending = pendingAction == AuthAction.RequestQrCode,
+                    nextEnabled = nextEnabled,
+                    nextPending = pendingAction == AuthAction.SubmitPhoneNumber,
+                    submit = submit,
+                )
             },
         ) {
             LoginPhoneInput(state, canSubmit, onEvent)
@@ -152,6 +138,42 @@ fun PhoneNumberScreen(
         }
     }
     state.countryPicker?.let { picker -> CountryPicker(picker, onEvent) }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun LoginActions(
+    alternative: String,
+    onAlternative: () -> Unit,
+    nextEnabled: Boolean,
+    nextPending: Boolean,
+    submit: () -> Unit,
+    alternativeEnabled: Boolean = true,
+    alternativePending: Boolean = false,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        val leading = ButtonGroupDefaults.connectedLeadingButtonShapes()
+        val trailing = ButtonGroupDefaults.connectedTrailingButtonShapes()
+        AuthPrimaryButton(
+            text = alternative,
+            onClick = onAlternative,
+            enabled = alternativeEnabled,
+            inProgress = alternativePending,
+            modifier = Modifier.weight(1.6f).fillMaxHeight(),
+            shapes = ButtonShapes(leading.shape, leading.pressedShape),
+        )
+        AuthPrimaryButton(
+            text = stringResource(R.string.auth_next),
+            onClick = submit,
+            enabled = nextEnabled,
+            inProgress = nextPending,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
+        )
+    }
 }
 
 @Composable

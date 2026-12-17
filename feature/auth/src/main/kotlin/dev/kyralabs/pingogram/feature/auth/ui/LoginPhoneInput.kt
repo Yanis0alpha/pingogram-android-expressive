@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -104,7 +105,7 @@ internal fun LoginPhoneInput(
             )
         }
     }
-    PhonePad(enabled, editingCode) { key ->
+    LoginKeypad(enabled, editingCode) { key ->
         val value = if (editingCode) state.callingCode else state.number
         when {
             key == '+' -> editingCode = !editingCode
@@ -146,9 +147,9 @@ private fun PhoneSegment(
 }
 
 @Composable
-private fun PhonePad(
+internal fun LoginKeypad(
     enabled: Boolean,
-    editingCode: Boolean,
+    editingCode: Boolean? = null,
     onKey: (Char) -> Unit,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -159,7 +160,11 @@ private fun PhonePad(
             for (keys in listOf("123", "456", "789", "+0<")) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     for (key in keys) {
-                        PhoneKey(key, enabled, editingCode) { onKey(key) }
+                        if (key == '+' && editingCode == null) {
+                            Spacer(Modifier.size(56.dp))
+                        } else {
+                            PhoneKey(key, enabled, editingCode == true) { onKey(key) }
+                        }
                     }
                 }
             }

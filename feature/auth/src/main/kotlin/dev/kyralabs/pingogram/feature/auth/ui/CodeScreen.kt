@@ -3,9 +3,9 @@ package dev.kyralabs.pingogram.feature.auth.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.PlatformTextInputInterceptor
+import androidx.compose.ui.platform.PlatformTextInputMethodRequest
+import androidx.compose.ui.platform.PlatformTextInputSession
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -26,11 +30,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.domain.model.AuthCodeType
 import dev.kyralabs.pingogram.core.domain.model.isNumeric
 import dev.kyralabs.pingogram.core.ui.component.CountdownIndicator
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.loginCodeDescription
 import dev.kyralabs.pingogram.core.ui.phone.loginCodeResendInText
@@ -44,13 +51,13 @@ import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.core.ui.time.secondsLeft
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthCodeField
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthStepLayout
+import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.LocalAuthFloodWait
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
 import dev.kyralabs.pingogram.feature.auth.ui.preview.LANDSCAPE_PHONE
+import kotlinx.coroutines.awaitCancellation
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -67,48 +74,61 @@ fun CodeScreen(
     modifier: Modifier = Modifier,
 ) {
     var isHelpOpen by rememberSaveable { mutableStateOf(false) }
-    AuthStepLayout(
-        title = stringResource(R.string.auth_code_title),
-        illustration = Illustrations.s10b,
-        description = loginCodeDescription(state.type, state.phoneNumber.bidiIsolated()).bidiIsolated(),
-        isError = state.error != null,
+    val numeric = state.type.isNumeric
+    val submit = { onEvent(AuthEvent.SubmitCode) }
+    AuthPaneLayout(
         modifier = modifier,
-        primaryAction = {
-            AuthPrimaryButton(
-                text = stringResource(R.string.auth_next),
-                onClick = { onEvent(AuthEvent.SubmitCode) },
-                // Until the code is complete, where its length is known (board 23d); it sends itself then.
-                enabled =
-                    canSubmit && state.code.isNotBlank() &&
-                        state.codeLength.let { it == null || state.code.length >= it },
-                inProgress = pendingAction == AuthAction.SubmitCode,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        centerVertically = true,
+        header = {
+            Illustration(Illustrations.s10b, Modifier.widthIn(max = 152.dp))
+            Text(
+                loginCodeDescription(state.type, state.phoneNumber.bidiIsolated()).bidiIsolated(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        },
-        secondaryAction = {
-            AuthTextButton(
-                text = stringResource(R.string.auth_code_help),
-                onClick = { isHelpOpen = true },
-            )
-        },
-        // Beside where the code went, as it is about the number it went to (board 23).
-        explanation = {
             AuthTextButton(
                 text = stringResource(R.string.auth_change_number),
                 onClick = { onEvent(AuthEvent.ChangePhoneNumber) },
             )
         },
+        actions = {
+            LoginActions(
+                alternative = stringResource(R.string.auth_code_help),
+                onAlternative = { isHelpOpen = true },
+                nextEnabled = canSubmit && state.code.isNotBlank() &&
+                    state.codeLength.let { it == null || state.code.length >= it },
+                nextPending = pendingAction == AuthAction.SubmitCode,
+                submit = submit,
+            )
+        },
     ) {
-        AuthCodeField(
-            value = state.code,
-            onValueChange = { onEvent(AuthEvent.CodeChanged(it)) },
-            label = stringResource(UiR.string.login_code_label),
-            error = state.error?.let { errorText(it) },
-            onDone = { onEvent(AuthEvent.SubmitCode) },
-            isNumeric = state.type.isNumeric,
-            contentType = ContentType.SmsOtpCode,
-            // Nothing to type while Telegram asks to wait (board 23e).
-            enabled = !LocalAuthFloodWait.current,
-        )
+        val enabled = !LocalAuthFloodWait.current && pendingAction == null
+        val field = @Composable {
+            AuthCodeField(
+                value = state.code,
+                onValueChange = { onEvent(AuthEvent.CodeChanged(it)) },
+                label = stringResource(UiR.string.login_code_label),
+                error = state.error?.let { errorText(it) },
+                onDone = submit,
+                isNumeric = state.type.isNumeric,
+                contentType = ContentType.SmsOtpCode,
+                rounded = true,
+                // Nothing to type while Telegram asks to wait (board 23e).
+                enabled = enabled,
+            )
+        }
+        if (numeric) {
+            // Keep autofill, paste and hardware input without starting the software keyboard.
+            InterceptPlatformTextInput(NoCodeIme, field)
+            LoginKeypad(enabled) { key ->
+                val code = if (key == '<') state.code.dropLast(1) else state.code + key
+                onEvent(AuthEvent.CodeChanged(code))
+            }
+        } else {
+            field()
+        }
         if (state.type is AuthCodeType.Fragment) {
             AuthTextButton(
                 text = stringResource(R.string.auth_code_open_fragment),
@@ -118,6 +138,13 @@ fun CodeScreen(
         ResendCode(state = state, canSubmit = canSubmit, pendingAction = pendingAction, onEvent = onEvent)
     }
     if (isHelpOpen) CodeHelpDialog(state, canSubmit, onEvent, onDismiss = { isHelpOpen = false })
+}
+
+private object NoCodeIme : PlatformTextInputInterceptor {
+    override suspend fun interceptStartInputMethod(
+        request: PlatformTextInputMethodRequest,
+        nextHandler: PlatformTextInputSession,
+    ): Nothing = awaitCancellation()
 }
 
 /**

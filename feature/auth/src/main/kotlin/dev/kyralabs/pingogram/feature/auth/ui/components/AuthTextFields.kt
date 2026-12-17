@@ -9,6 +9,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,9 +54,22 @@ internal fun AuthCodeField(
     isNumeric: Boolean = true,
     contentType: ContentType? = null,
     enabled: Boolean = true,
+    rounded: Boolean = false,
 ) {
     TextField(
         value = value,
+        shape = if (rounded) MaterialTheme.shapes.large else TextFieldDefaults.shape,
+        colors =
+            if (rounded) {
+                TextFieldDefaults.colors(
+                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                )
+            } else {
+                TextFieldDefaults.colors()
+            },
         onValueChange = onValueChange,
         enabled = enabled,
         modifier =

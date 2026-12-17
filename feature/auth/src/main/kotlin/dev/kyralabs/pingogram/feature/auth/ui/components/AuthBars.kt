@@ -64,20 +64,20 @@ internal fun AuthTopBar(
     connection: ConnectionStatus,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    phoneLogin: Boolean = false,
+    loginTitle: Int? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         modifier = modifier,
         actions = actions,
         subtitle = {},
-        titleHorizontalAlignment = if (phoneLogin) Alignment.CenterHorizontally else Alignment.Start,
+        titleHorizontalAlignment = if (loginTitle != null) Alignment.CenterHorizontally else Alignment.Start,
         // The status and the back arrow cross-fade as they come and go (docs/DESIGN_SYSTEM.md §5).
         title = {
-            Column(horizontalAlignment = if (phoneLogin) Alignment.CenterHorizontally else Alignment.Start) {
-                if (phoneLogin) {
+            Column(horizontalAlignment = if (loginTitle != null) Alignment.CenterHorizontally else Alignment.Start) {
+                if (loginTitle != null) {
                     Text(
-                        stringResource(R.string.auth_phone_title),
+                        stringResource(loginTitle),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.semantics { heading() },
                     )
@@ -109,7 +109,7 @@ internal fun AuthTopBar(
                             contentDescription = stringResource(R.string.auth_back),
                         )
                     }
-                    if (phoneLogin) {
+                    if (loginTitle != null) {
                         FilledTonalIconButton(
                             onClick = back,
                             modifier = Modifier.width(ButtonDefaults.MediumContainerHeight),

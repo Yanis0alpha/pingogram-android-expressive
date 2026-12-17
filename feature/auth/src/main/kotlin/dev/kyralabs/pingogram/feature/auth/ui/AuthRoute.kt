@@ -218,7 +218,12 @@ fun AuthScreen(
         topBar = {
             AuthTopBar(
                 connection = state.connection,
-                phoneLogin = (state.step as? AuthStepUiState.PhoneNumber)?.isChangingNumber == false,
+                loginTitle =
+                    when (val step = state.step) {
+                        is AuthStepUiState.PhoneNumber -> R.string.auth_phone_title.takeUnless { step.isChangingNumber }
+                        is AuthStepUiState.Code -> R.string.auth_code_title
+                        else -> null
+                    },
                 onBack = if (state.canGoBack) ({ onEvent(AuthEvent.Back) }) else null,
                 actions = {
                     // The language button only on Welcome, before anything else is asked (board 23).
