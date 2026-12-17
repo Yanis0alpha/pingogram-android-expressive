@@ -21,6 +21,13 @@ internal fun AuthModel.backTarget(): BackTarget? =
     when {
         restarting -> null
         (step == AuthStep.WaitPhoneNumber || editingPhone) && phone.isPickerOpen -> BackTarget.CloseCountryPicker
+        // TDLib still waits for the code while the user navigates back through phone entry.
+        editingPhone && step is AuthStep.WaitCode ->
+            when {
+                addingAccount -> BackTarget.LeaveAddingAccount
+                welcomeDone -> BackTarget.Welcome
+                else -> null
+            }
         else -> stepBackTarget()
     }
 
@@ -64,7 +71,7 @@ internal fun AuthModel.afterBack(target: BackTarget): AuthModel =
 
         BackTarget.StopChangingNumber -> copy(editingPhone = false)
 
-        BackTarget.ChangeNumber -> copy(editingPhone = true, phone = phone.copy(error = null))
+        BackTarget.ChangeNumber -> copy(editingPhone = true, welcomeDone = true, phone = phone.copy(error = null))
 
         BackTarget.LeaveRecovery -> copy(password = PasswordForm(password = password.password))
 

@@ -24,20 +24,14 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
-import dev.kyralabs.pingogram.core.ui.phone.CountryField
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerSheet
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerUiState
-import dev.kyralabs.pingogram.core.ui.phone.PhoneNumberFields
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.preview.PingogramVariantPreviews
-import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthStepLayout
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.PasskeySignInOption
-import dev.kyralabs.pingogram.feature.auth.ui.components.phoneTooShortText
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
 import dev.kyralabs.pingogram.feature.auth.ui.preview.LANDSCAPE_PHONE
@@ -60,81 +54,40 @@ fun PhoneNumberScreen(
     val submit = { onEvent(AuthEvent.SubmitPhoneNumber) }
     val nextEnabled = canSubmit && state.callingCode.isNotEmpty() && state.number.isNotEmpty()
     val requestQr = { onEvent(AuthEvent.LogInWithQrCode) }
-    if (state.isChangingNumber) {
-        AuthStepLayout(
-            title = stringResource(R.string.auth_phone_change_title),
-            illustration = Illustrations.s10a,
-            description = stringResource(R.string.auth_phone_description),
-            isError = state.error != null,
-            modifier = modifier,
-            primaryAction = {
-                AuthPrimaryButton(
-                    text = stringResource(R.string.auth_next),
-                    onClick = submit,
-                    enabled = nextEnabled,
-                    inProgress = pendingAction == AuthAction.SubmitPhoneNumber,
-                )
-            },
-            secondaryAction = {
-                AuthTextButton(
-                    text = stringResource(R.string.auth_qr_login),
-                    onClick = requestQr,
-                    enabled = canSubmit,
-                    inProgress = pendingAction == AuthAction.RequestQrCode,
-                )
-            },
-        ) {
-            CountryField(
-                country = state.country,
-                isPickerOpen = state.countryPicker != null,
-                onOpenPicker = { onEvent(AuthEvent.OpenCountryPicker) },
-            )
-            PhoneNumberFields(
-                callingCode = state.callingCode,
-                number = state.number,
-                numberFormat = state.numberFormat,
-                error = state.error?.let { errorText(it) } ?: phoneTooShortText(state),
-                onCallingCodeChange = { onEvent(AuthEvent.CallingCodeChanged(it)) },
-                onNumberChange = { onEvent(AuthEvent.PhoneNumberChanged(it)) },
-                onDone = submit,
-            )
-        }
-    } else {
-        AuthPaneLayout(
-            modifier = modifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            centerVertically = true,
-            header = {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Illustration(Illustrations.s10a, Modifier.widthIn(max = 152.dp))
-                }
-                Text(
-                    stringResource(R.string.auth_phone_description),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-            actions = {
-                LoginActions(
-                    alternative = stringResource(R.string.auth_qr_login),
-                    onAlternative = requestQr,
-                    alternativeEnabled = canSubmit,
-                    alternativePending = pendingAction == AuthAction.RequestQrCode,
-                    nextEnabled = nextEnabled,
-                    nextPending = pendingAction == AuthAction.SubmitPhoneNumber,
-                    submit = submit,
-                )
-            },
-        ) {
-            LoginPhoneInput(state, canSubmit, onEvent)
-            if (canUsePasskeys) {
-                PasskeySignInOption(
-                    enabled = canSubmit,
-                    inProgress = pendingAction == AuthAction.SignInWithPasskey,
-                    onClick = { onEvent(AuthEvent.SignInWithPasskey) },
-                )
+    AuthPaneLayout(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        centerVertically = true,
+        header = {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Illustration(Illustrations.s10a, Modifier.widthIn(max = 152.dp))
             }
+            Text(
+                stringResource(R.string.auth_phone_description),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        actions = {
+            LoginActions(
+                alternative = stringResource(R.string.auth_qr_login),
+                onAlternative = requestQr,
+                alternativeEnabled = canSubmit,
+                alternativePending = pendingAction == AuthAction.RequestQrCode,
+                nextEnabled = nextEnabled,
+                nextPending = pendingAction == AuthAction.SubmitPhoneNumber,
+                submit = submit,
+            )
+        },
+    ) {
+        LoginPhoneInput(state, canSubmit, onEvent)
+        if (canUsePasskeys && !state.isChangingNumber) {
+            PasskeySignInOption(
+                enabled = canSubmit,
+                inProgress = pendingAction == AuthAction.SignInWithPasskey,
+                onClick = { onEvent(AuthEvent.SignInWithPasskey) },
+            )
         }
     }
     state.countryPicker?.let { picker -> CountryPicker(picker, onEvent) }

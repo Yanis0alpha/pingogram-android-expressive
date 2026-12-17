@@ -939,7 +939,7 @@ class AuthViewModelTest {
             }
 
         @Test
-        fun `changing the number returns to phone entry, and back returns to the code`() =
+        fun `changing the number returns to phone entry, and back continues to welcome`() =
             runTest {
                 val viewModel = onPhoneNumberEntry()
                 tdlib(smsThenCall)
@@ -950,7 +950,10 @@ class AuthViewModelTest {
 
                 assertTrue(phone.isChangingNumber)
                 assertEquals(UK_NUMBER, phone.number)
-                assertInstanceOf(AuthStepUiState.Code::class.java, viewModel.state.step)
+                assertEquals(AuthStepUiState.Welcome, viewModel.state.step)
+                assertFalse(viewModel.state.canGoBack)
+                send(viewModel, AuthEvent.StartMessaging)
+                assertEquals(UK_NUMBER, viewModel.step<AuthStepUiState.PhoneNumber>().number)
             }
 
         @Test
@@ -1766,6 +1769,8 @@ class AuthViewModelTest {
                 val viewModel = viewModel()
 
                 assertTrue((viewModel.state.backStep as AuthStepUiState.PhoneNumber).isChangingNumber)
+                viewModel.backLeadsToItsBackStep()
+                assertEquals(AuthStepUiState.Welcome, viewModel.state.backStep)
                 viewModel.backLeadsToItsBackStep()
             }
 

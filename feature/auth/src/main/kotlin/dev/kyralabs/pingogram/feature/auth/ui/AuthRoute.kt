@@ -220,7 +220,8 @@ fun AuthScreen(
                 connection = state.connection,
                 loginTitle =
                     when (val step = state.step) {
-                        is AuthStepUiState.PhoneNumber -> R.string.auth_phone_title.takeUnless { step.isChangingNumber }
+                        is AuthStepUiState.PhoneNumber ->
+                            if (step.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title
                         is AuthStepUiState.Code -> R.string.auth_code_title
                         else -> null
                     },
