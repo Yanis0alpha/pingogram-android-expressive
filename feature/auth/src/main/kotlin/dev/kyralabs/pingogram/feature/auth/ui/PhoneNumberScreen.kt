@@ -1,61 +1,45 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.LayoutDirection
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.CountryField
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerSheet
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerUiState
-import dev.kyralabs.pingogram.core.ui.phone.CountryUiModel
 import dev.kyralabs.pingogram.core.ui.phone.PhoneNumberFields
-import dev.kyralabs.pingogram.core.ui.phone.formatNationalNumber
-import dev.kyralabs.pingogram.core.ui.phone.numberFormatOf
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.preview.PingogramVariantPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorText
-import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.auth.R
+import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthStepLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.PasskeySignInOption
-import dev.kyralabs.pingogram.feature.auth.ui.components.fieldError
 import dev.kyralabs.pingogram.feature.auth.ui.components.phoneTooShortText
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
 import dev.kyralabs.pingogram.feature.auth.ui.preview.LANDSCAPE_PHONE
-import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * FR-A2: country, calling code and phone number with live formatting; the country picker opens over it. QR code login
@@ -73,38 +57,31 @@ fun PhoneNumberScreen(
     canUsePasskeys: Boolean = false,
 ) {
     val submit = { onEvent(AuthEvent.SubmitPhoneNumber) }
-    AuthStepLayout(
-        title =
-            stringResource(
-                if (state.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title,
-            ),
-        illustration = Illustrations.s10a,
-        description = stringResource(R.string.auth_phone_description),
-        isError = state.error != null,
-        modifier = modifier,
-        primaryAction = {
-            AuthPrimaryButton(
-                text = stringResource(R.string.auth_next),
-                onClick = submit,
-                enabled = canSubmit && state.callingCode.isNotEmpty() && state.number.isNotEmpty(),
-                inProgress = pendingAction == AuthAction.SubmitPhoneNumber,
-            )
-        },
-        secondaryAction = {
-            AuthTextButton(
-                text = stringResource(R.string.auth_qr_login),
-                onClick = { onEvent(AuthEvent.LogInWithQrCode) },
-                enabled = canSubmit,
-                inProgress = pendingAction == AuthAction.RequestQrCode,
-            )
-        },
-    ) {
+    val fields = @Composable {
+        val shape = if (state.isChangingNumber) TextFieldDefaults.shape else MaterialTheme.shapes.large
+        val colors =
+            if (state.isChangingNumber) {
+                TextFieldDefaults.colors()
+            } else {
+                val scheme = MaterialTheme.colorScheme
+                TextFieldDefaults.colors(
+                    unfocusedContainerColor = scheme.surfaceContainerHigh,
+                    focusedContainerColor = scheme.secondaryContainer,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent,
+                )
+            }
         CountryField(
+            shape = shape,
+            colors = colors,
             country = state.country,
             isPickerOpen = state.countryPicker != null,
             onOpenPicker = { onEvent(AuthEvent.OpenCountryPicker) },
         )
         PhoneNumberFields(
+            shape = shape,
+            colors = colors,
             callingCode = state.callingCode,
             number = state.number,
             numberFormat = state.numberFormat,
@@ -120,6 +97,77 @@ fun PhoneNumberScreen(
                 inProgress = pendingAction == AuthAction.SignInWithPasskey,
                 onClick = { onEvent(AuthEvent.SignInWithPasskey) },
             )
+        }
+    }
+    val nextEnabled = canSubmit && state.callingCode.isNotEmpty() && state.number.isNotEmpty()
+    val requestQr = { onEvent(AuthEvent.LogInWithQrCode) }
+    if (state.isChangingNumber) {
+        AuthStepLayout(
+            title = stringResource(R.string.auth_phone_change_title),
+            illustration = Illustrations.s10a,
+            description = stringResource(R.string.auth_phone_description),
+            isError = state.error != null,
+            modifier = modifier,
+            primaryAction = {
+                AuthPrimaryButton(
+                    text = stringResource(R.string.auth_next),
+                    onClick = submit,
+                    enabled = nextEnabled,
+                    inProgress = pendingAction == AuthAction.SubmitPhoneNumber,
+                )
+            },
+            secondaryAction = {
+                AuthTextButton(
+                    text = stringResource(R.string.auth_qr_login),
+                    onClick = requestQr,
+                    enabled = canSubmit,
+                    inProgress = pendingAction == AuthAction.RequestQrCode,
+                )
+            },
+        ) {
+            fields()
+        }
+    } else {
+        AuthPaneLayout(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            centerVertically = true,
+            header = {
+                Illustration(Illustrations.s10a)
+                Text(
+                    stringResource(R.string.auth_phone_description),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            actions = {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                ) {
+                    val leading = ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    val trailing = ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    AuthPrimaryButton(
+                        text = stringResource(R.string.auth_qr_login),
+                        onClick = requestQr,
+                        enabled = canSubmit,
+                        inProgress = pendingAction == AuthAction.RequestQrCode,
+                        modifier = Modifier.weight(1.6f).fillMaxHeight(),
+                        shapes = ButtonShapes(leading.shape, leading.pressedShape),
+                    )
+                    AuthPrimaryButton(
+                        text = stringResource(R.string.auth_next),
+                        onClick = submit,
+                        enabled = nextEnabled,
+                        inProgress = pendingAction == AuthAction.SubmitPhoneNumber,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
+                    )
+                }
+            },
+        ) {
+            fields()
         }
     }
     state.countryPicker?.let { picker -> CountryPicker(picker, onEvent) }

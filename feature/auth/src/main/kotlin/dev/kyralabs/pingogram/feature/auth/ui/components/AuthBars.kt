@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -32,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import dev.kyralabs.pingogram.core.domain.model.ConnectionStatus
@@ -55,42 +59,63 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * button.
  */
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun AuthTopBar(
     connection: ConnectionStatus,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    phoneLogin: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         modifier = modifier,
         actions = actions,
+        titleHorizontalAlignment = if (phoneLogin) Alignment.CenterHorizontally else Alignment.Start,
         // The status and the back arrow cross-fade as they come and go (docs/DESIGN_SYSTEM.md §5).
         title = {
-            StateCrossfade(connection.statusText(), label = "AuthConnectionStatus") { status ->
-                if (status != null) {
+            Column(horizontalAlignment = if (phoneLogin) Alignment.CenterHorizontally else Alignment.Start) {
+                if (phoneLogin) {
                     Text(
-                        text = status,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        // Offline, the ConnectionBanner announces it instead.
-                        modifier =
-                            Modifier.semantics {
-                                if (connection != ConnectionStatus.WaitingForNetwork) {
-                                    liveRegion = LiveRegionMode.Polite
-                                }
-                            },
+                        stringResource(R.string.auth_phone_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.semantics { heading() },
                     )
+                }
+                StateCrossfade(connection.statusText(), label = "AuthConnectionStatus") { status ->
+                    if (status != null) {
+                        Text(
+                            text = status,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            // Offline, the ConnectionBanner announces it instead.
+                            modifier =
+                                Modifier.semantics {
+                                    if (connection != ConnectionStatus.WaitingForNetwork) {
+                                        liveRegion = LiveRegionMode.Polite
+                                    }
+                                },
+                        )
+                    }
                 }
             }
         },
         navigationIcon = {
             StateCrossfade(onBack, contentKey = { it != null }, label = "AuthBack") { back ->
                 if (back != null) {
-                    IconButton(onClick = back, shapes = IconButtonDefaults.shapes()) {
+                    val arrow = @Composable {
                         Icon(
                             painter = painterResource(UiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(R.string.auth_back),
                         )
+                    }
+                    if (phoneLogin) {
+                        FilledTonalIconButton(
+                            onClick = back,
+                            modifier = Modifier.width(ButtonDefaults.MediumContainerHeight),
+                            content = arrow,
+                        )
+                    } else {
+                        IconButton(onClick = back, shapes = IconButtonDefaults.shapes(), content = arrow)
                     }
                 }
             }

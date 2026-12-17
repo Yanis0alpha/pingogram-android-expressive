@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -253,13 +254,14 @@ internal fun AuthPrimaryButton(
     interactionSource: MutableInteractionSource? = null,
     @DrawableRes trailingIcon: Int? = null,
     progressText: String? = null,
+    shapes: ButtonShapes? = null,
 ) {
     val height = if (hero) ButtonDefaults.MediumContainerHeight else ButtonDefaults.MinHeight
     // From 150% font "Checking…" no longer fits beside the indicator: the indicator alone shows (board 23f).
     val shownProgress = progressText?.takeIf { inProgress && LocalDensity.current.fontScale < PROGRESS_TEXT_MAX_SCALE }
     Button(
         onClick = { if (!inProgress) onClick() },
-        shapes = if (hero) ButtonDefaults.shapesFor(height) else ButtonDefaults.shapes(),
+        shapes = shapes ?: if (hero) ButtonDefaults.shapesFor(height) else ButtonDefaults.shapes(),
         modifier =
             modifier
                 .heightIn(min = height)
