@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -127,9 +128,11 @@ internal fun LazyListScope.contactItems(
     maxWidth: Dp,
     motionScheme: MotionScheme,
 ) {
-    items(contacts, key = { it.userId }, contentType = { CONTACT_ROW }) { contact ->
+    itemsIndexed(contacts, key = { _, c -> c.userId }, contentType = { _, _ -> CONTACT_ROW }) { index, contact ->
         ContactRow(
             item = contact,
+            index = index,
+            count = contacts.size,
             onClick = { onEvent(ContactsEvent.OpenChat(contact.userId)) },
             onEdit = { onEditContact(contact.userId) },
             onDelete = { onEvent(ContactsEvent.Delete(contact.userId)) },

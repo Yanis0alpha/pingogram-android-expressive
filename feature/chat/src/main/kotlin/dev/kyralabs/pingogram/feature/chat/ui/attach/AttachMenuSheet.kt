@@ -4,36 +4,40 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.carousel.CarouselDefaults
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
@@ -46,7 +50,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * The composer's attach menu (`REQUIREMENTS.md` FR-C5; `docs/DESIGN_SYSTEM.md` §6 "Attach menu"): a
- * [PingogramBottomSheet] with the [options] in centred rows ([AttachOptions]).
+ * [PingogramBottomSheet] with the [options] in a free-scrolling carousel ([AttachOptions]).
  *
  * Choosing one hides the sheet on its spring, then [onPick] gets it. Dragging the sheet down, tapping the
  * scrim and the back gesture (Material's predictive back) dismiss it ([onDismiss]).
@@ -73,93 +77,60 @@ internal fun AttachMenuSheet(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = MaterialTheme.spacing.large)
                     .padding(bottom = MaterialTheme.spacing.extraLarge),
         )
     }
 }
 
-/**
- * The [options] as tiles of one width, the widest label's, wrapping into rows centred in the sheet (owner decision
- * 2026-12-04): all of them in sight, none behind a "More", and their labels whole, on two lines where one is wider
- * than the sheet (large font scales).
- */
+/** Only the actions permitted in this conversation, in their original order. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AttachOptions(
     options: ImmutableList<AttachOption>,
     onPick: (AttachOption) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val labels = options.map { stringResource(it.label) }
-    val tileWidth = rememberTileWidth(labels)
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
-    ) {
-        options.forEachIndexed { index, option ->
-            key(option) {
-                AttachTile(
-                    option = option,
-                    label = labels[index],
-                    onClick = { onPick(option) },
-                    modifier = Modifier.width(tileWidth),
+    if (options.isEmpty()) return
+    val scheme = MaterialTheme.colorScheme
+    val state = rememberCarouselState { options.size }
+    HorizontalMultiBrowseCarousel(
+        state = state,
+        modifier = modifier.height(184.dp).testTag("attachmentCarousel"),
+        preferredItemWidth = 280.dp,
+        itemSpacing = 8.dp,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        flingBehavior = CarouselDefaults.noSnapFlingBehavior(),
+    ) { index ->
+        val option = options[index]
+        val label = stringResource(option.label)
+        val shape = RoundedCornerShape(28.dp)
+        val background = when (option.ordinal % 3) {
+            0 -> scheme.primaryContainer
+            1 -> scheme.secondaryContainer
+            else -> scheme.tertiaryContainer
+        }
+        Surface(
+            modifier = Modifier.fillMaxSize().maskClip(shape).semantics { contentDescription = label },
+            shape = shape,
+            color = background,
+            onClick = { onPick(option) },
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                Icon(painterResource(option.icon), contentDescription = null, modifier = Modifier.size(48.dp))
+                Text(
+                    text = label,
+                    modifier = Modifier.clearAndSetSemantics {},
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
                 )
             }
         }
-    }
-}
-
-/** The widest of [labels] on one line in `labelLarge`, and at least a medium icon button's width. */
-@Composable
-private fun rememberTileWidth(labels: List<String>): Dp {
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge
-    val density = LocalDensity.current
-    val buttonWidth = IconButtonDefaults.mediumContainerSize().width
-    return remember(labels, style, measurer, density, buttonWidth) {
-        val widest = labels.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0
-        maxOf(with(density) { widest.toDp() }, buttonWidth)
-    }
-}
-
-/**
- * One option: a filled tonal icon button of the medium height, in the Expressive shapes that morph while pressed,
- * filling the tile's width, and the [label] below in `labelLarge`, wrapping rather than cut. Screen readers hear the
- * button by the label, once.
- */
-@Composable
-private fun AttachTile(
-    option: AttachOption,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-    ) {
-        FilledTonalIconButton(
-            onClick = onClick,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(IconButtonDefaults.mediumContainerSize().height),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                painter = painterResource(option.icon),
-                contentDescription = label,
-                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-            )
-        }
-        Text(
-            text = label,
-            modifier = Modifier.clearAndSetSemantics {},
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelLarge,
-        )
     }
 }
 

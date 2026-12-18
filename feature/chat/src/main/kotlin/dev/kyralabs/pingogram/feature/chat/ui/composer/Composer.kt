@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -49,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -58,6 +60,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.domain.model.Animation
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
@@ -75,6 +78,7 @@ import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.core.ui.theme.stateCrossfade
 import dev.kyralabs.pingogram.core.ui.trace.tracedDisposal
+import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.feature.chat.R
 import dev.kyralabs.pingogram.feature.chat.ui.ChatEvent
 import dev.kyralabs.pingogram.feature.chat.ui.VideoNoteEvent
@@ -111,8 +115,8 @@ import dev.kyralabs.pingogram.feature.chat.ui.voice.RecordModeUiState
 import dev.kyralabs.pingogram.feature.chat.ui.voice.RecordingBar
 import dev.kyralabs.pingogram.feature.chat.ui.voice.VoiceRecordingUiState
 import dev.kyralabs.pingogram.feature.chat.ui.voice.rememberRecordDrag
-import kotlinx.collections.immutable.persistentListOf
 import java.time.Instant
+import kotlinx.collections.immutable.persistentListOf
 
 /**
  * The bottom of the conversation (`REQUIREMENTS.md` FR-C5, FR-C6, `docs/DESIGN_SYSTEM.md` §6): the [Composer] where
@@ -387,7 +391,24 @@ private fun Composer(
     val canSend = remember(text) { derivedStateOf { !text.isBlank } }
     val focusRequester = rememberFocusRequester(focus)
     val gap = MaterialTheme.spacing.small
-    Row(Modifier.fillMaxWidth().padding(gap), Arrangement.spacedBy(gap), Alignment.Bottom) {
+    var fieldFocused by remember { mutableStateOf(false) }
+    val expanded = fieldFocused || canSend.value || panel.isOpen || voice.recording != null || composer.bar != null
+    val inset = if (expanded) 0.dp else 20.dp
+    val animatedInset by animateDpAsState(
+        targetValue = inset,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "ComposerToolbarInset",
+    )
+    val shape = MaterialTheme.shapes.extraLarge
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = gap + if (isReducedMotion()) inset else animatedInset.coerceAtLeast(0.dp), vertical = gap)
+            .shadow(4.dp, shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+            .padding(4.dp),
+        Arrangement.spacedBy(gap),
+        Alignment.Bottom,
+    ) {
         // The pill and the recording bar crossfade in place as a recording starts and ends.
         StateCrossfade(
             targetState = voice.recording,
@@ -405,7 +426,10 @@ private fun Composer(
                         text = text,
                         onSend = { send(SendOptions()) },
                         onLink = { linking = it },
-                        onFocusChanged = onFocusChanged,
+                        onFocusChanged = { focused ->
+                            fieldFocused = focused
+                            onFocusChanged(focused)
+                        },
                         onAttach = onAttach,
                         panel = panel,
                         focusRequester = focusRequester,

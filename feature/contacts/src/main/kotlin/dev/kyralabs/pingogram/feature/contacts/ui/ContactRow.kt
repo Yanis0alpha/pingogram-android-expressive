@@ -70,11 +70,13 @@ internal fun ContactRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    index: Int = 0,
+    count: Int = 1,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val resources = LocalResources.current
     val insets = rowInsets()
-    val colors = listItemColors(selected = menuOpen)
+    val colors = if (menuOpen) listItemColors(selected = true) else ListItemDefaults.segmentedColors()
     Box(modifier) {
         ListItem(
             onClick = onClick,
@@ -97,7 +99,7 @@ internal fun ContactRow(
                 )
             },
             supportingContent = { RowText(item.status.resolve(), MaterialTheme.typography.bodyMedium) },
-            shapes = listItemShapes(rounded = menuOpen),
+            shapes = if (menuOpen) listItemShapes(rounded = true) else ListItemDefaults.segmentedShapes(index, count),
             colors = colors,
             contentPadding = insetContentPadding(insets),
             trailingContent = if (item.fromPhone) ({ FromPhoneIcon() }) else null,

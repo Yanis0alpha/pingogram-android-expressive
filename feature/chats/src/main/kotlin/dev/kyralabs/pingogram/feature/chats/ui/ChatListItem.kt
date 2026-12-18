@@ -138,7 +138,7 @@ internal fun ChatListItem(
             onLongClick = onLongClick,
             onLongClickLabel = onLongClickLabel,
             shapes = listItemShapes(rounded = selected || open || dragged, segment = segment),
-            colors = listItemColors(selected || open, grouped = segment != null),
+            colors = listItemColors(selected || open, grouped = segment != null, pinned = item.isPinned),
             contentPadding = contentPadding,
             content = headline,
         )
@@ -193,6 +193,7 @@ internal fun insetContentPadding(insets: PaddingValues): PaddingValues {
 internal fun listItemColors(
     selected: Boolean,
     grouped: Boolean = false,
+    pinned: Boolean = false,
 ): ListItemColors {
     val colors = ListItemDefaults.colors()
     return when {
@@ -206,9 +207,11 @@ internal fun listItemColors(
             )
         }
 
-        // The pinned group's rows rest on a container two tones above the sheet's `surface`: one tone was barely
-        // visible in dark theme and vanished with AMOLED, which moves the container ladder down one tone (owner
-        // decision 2026-11-07).
+        pinned -> colors.copy(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+
         grouped -> {
             colors.copy(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = colors.contentColor)
         }

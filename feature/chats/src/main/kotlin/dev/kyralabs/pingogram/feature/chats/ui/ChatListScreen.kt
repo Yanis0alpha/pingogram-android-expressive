@@ -410,9 +410,13 @@ internal fun ChatList(
             onEvent = onEvent,
             rowModifier = { Modifier.listRow(this, maxWidth, rowMotion) },
             chatRows = { rows, firstIndex ->
+                val split = (pinnedCount - firstIndex).coerceIn(0, rows.size)
                 itemsIndexed(rows, key = { _, item -> item.id }, contentType = { _, _ -> CHAT_ROW }) { offset, item ->
-                    val index = firstIndex + offset
-                    val segment = if (index < pinnedCount) RowSegment(index, pinnedCount) else null
+                    val segment = if (offset < split) {
+                        RowSegment(offset, split)
+                    } else {
+                        RowSegment(offset - split, rows.size - split)
+                    }
                     row(
                         item,
                         segment,

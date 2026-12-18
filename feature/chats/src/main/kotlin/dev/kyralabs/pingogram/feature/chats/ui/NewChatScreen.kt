@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
@@ -124,7 +125,6 @@ private fun NewChatList(
 ) {
     val maxWidth = MaterialTheme.sizes.contentMaxWidth
     val motionScheme = MaterialTheme.motionScheme
-    val surface = MaterialTheme.colorScheme.surface
     LazyColumn(
         modifier = modifier,
         contentPadding = contentPadding,
@@ -163,12 +163,12 @@ private fun NewChatList(
             }
 
             is NewChatUiState.Content -> {
-                items(state.contacts, key = { it.id }, contentType = { CONTACT_ROW }) { contact ->
-                    SearchChatRow(
+                itemsIndexed(state.contacts, key = { _, c -> c.id }, contentType = { _, _ -> CONTACT_ROW }) { index, contact ->
+                    SearchChatSegment(
                         item = contact,
                         onClick = { onEvent(NewChatEvent.OpenChat(contact.id)) },
-                        modifier = Modifier.row(this, maxWidth, motionScheme),
-                        containerColor = surface,
+                        modifier = Modifier.row(this, maxWidth, motionScheme).padding(horizontal = 16.dp, vertical = 1.dp),
+                        shapes = ListItemDefaults.segmentedShapes(index, state.contacts.size),
                     )
                 }
             }
