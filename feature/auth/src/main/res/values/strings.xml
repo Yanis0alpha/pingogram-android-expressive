@@ -3,7 +3,6 @@
     <!-- Shared -->
     <string name="auth_back">Back</string>
     <string name="auth_next">Next</string>
-    <string name="auth_delete_digit">Delete last digit</string>
     <string name="auth_loading">Loading</string>
     <string name="auth_logging_out">Logging out…</string>
     <string name="auth_connection_waiting_for_network">Waiting for network…</string>

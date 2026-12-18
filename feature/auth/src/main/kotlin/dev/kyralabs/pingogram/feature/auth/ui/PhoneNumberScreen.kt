@@ -1,5 +1,8 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -7,13 +10,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,13 +25,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.dp
-import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerSheet
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerUiState
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.preview.PingogramVariantPreviews
+import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
@@ -60,7 +63,7 @@ fun PhoneNumberScreen(
         centerVertically = true,
         header = {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Illustration(Illustrations.s10a, Modifier.widthIn(max = 152.dp))
+                LoginIllustration(Illustrations.s10a)
             }
             Text(
                 stringResource(R.string.auth_phone_description),
@@ -81,7 +84,7 @@ fun PhoneNumberScreen(
             )
         },
     ) {
-        LoginPhoneInput(state, canSubmit, onEvent)
+        LoginPhoneInput(state, onEvent)
         if (canUsePasskeys && !state.isChangingNumber) {
             PasskeySignInOption(
                 enabled = canSubmit,
@@ -105,6 +108,20 @@ internal fun LoginActions(
     alternativePending: Boolean = false,
     nextProgressText: String? = null,
 ) {
+    val left = remember { MutableInteractionSource() }
+    val right = remember { MutableInteractionSource() }
+    val alternativePressed by left.collectIsPressedAsState()
+    val nextPressed by right.collectIsPressedAsState()
+    val shift by animateFloatAsState(
+        targetValue = when {
+            isReducedMotion() -> 0f
+            nextPressed -> -0.22f
+            alternativePressed -> 0.18f
+            else -> 0f
+        },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "LoginActionWidth",
+    )
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -116,7 +133,8 @@ internal fun LoginActions(
             onClick = onAlternative,
             enabled = alternativeEnabled,
             inProgress = alternativePending,
-            modifier = Modifier.weight(1.6f).fillMaxHeight(),
+            interactionSource = left,
+            modifier = Modifier.weight(1.6f + shift).fillMaxHeight(),
             shapes = ButtonShapes(leading.shape, leading.pressedShape),
         )
         AuthPrimaryButton(
@@ -125,7 +143,8 @@ internal fun LoginActions(
             enabled = nextEnabled,
             inProgress = nextPending,
             progressText = nextProgressText,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            interactionSource = right,
+            modifier = Modifier.weight(1f - shift).fillMaxHeight(),
             shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
         )
     }

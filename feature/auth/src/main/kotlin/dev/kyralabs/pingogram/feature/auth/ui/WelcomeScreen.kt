@@ -1,10 +1,10 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -34,11 +35,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -64,6 +65,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.kyralabs.pingogram.core.ui.R as UiR
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.rememberMorphShape
@@ -75,7 +77,6 @@ import dev.kyralabs.pingogram.feature.auth.ui.components.isAppLanguageListAvaila
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
 import kotlinx.coroutines.delay
-import dev.kyralabs.pingogram.core.ui.R as UiR
 
 private val greetings = listOf("Hello", "Bonjour", "Azul", "مرحبا", "Hola", "Ciao", "Hallo", "こんにちは")
 
@@ -290,13 +291,17 @@ private fun LegalLinks(onEvent: (AuthEvent) -> Unit, onDismiss: () -> Unit) {
                 R.string.auth_privacy_policy to AuthEvent.OpenTelegramPrivacyPolicy,
                 R.string.auth_pingogram_privacy_policy to AuthEvent.OpenPingogramPrivacyPolicy,
             )
-            for ((label, event) in links) {
-                FilledTonalButton(
-                    onClick = { onEvent(event) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Text(stringResource(label))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                links.forEachIndexed { index, (label, event) ->
+                    val top = if (index == 0) 28.dp else 6.dp
+                    val bottom = if (index == links.lastIndex) 28.dp else 6.dp
+                    FilledTonalButton(
+                        onClick = { onEvent(event) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        shape = RoundedCornerShape(top, top, bottom, bottom),
+                    ) {
+                        Text(stringResource(label))
+                    }
                 }
             }
         }

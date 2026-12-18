@@ -75,12 +75,14 @@ internal fun AuthTopBar(
         // The status and the back arrow cross-fade as they come and go (docs/DESIGN_SYSTEM.md §5).
         title = {
             Column(horizontalAlignment = if (loginTitle != null) Alignment.CenterHorizontally else Alignment.Start) {
-                if (loginTitle != null) {
-                    Text(
-                        stringResource(loginTitle),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() },
-                    )
+                StateCrossfade(loginTitle, label = "LoginTitle") { title ->
+                    if (title != null) {
+                        Text(
+                            stringResource(title),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
                 }
                 StateCrossfade(connection.statusText(), label = "AuthConnectionStatus") { status ->
                     if (status != null) {

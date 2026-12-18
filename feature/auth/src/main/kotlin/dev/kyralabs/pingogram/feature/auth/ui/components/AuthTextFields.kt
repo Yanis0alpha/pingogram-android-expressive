@@ -36,7 +36,7 @@ import dev.kyralabs.pingogram.feature.auth.ui.AuthStepUiState
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 @Composable
-private fun loginFieldColors() =
+internal fun loginFieldColors() =
     TextFieldDefaults.colors(
         focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
         unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,

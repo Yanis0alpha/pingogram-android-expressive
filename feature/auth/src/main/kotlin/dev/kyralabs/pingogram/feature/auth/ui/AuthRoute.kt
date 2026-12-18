@@ -14,8 +14,8 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -36,7 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.UriHandler
@@ -50,7 +51,7 @@ import dev.kyralabs.pingogram.core.ui.passkey.PasskeyResult
 import dev.kyralabs.pingogram.core.ui.passkey.rememberPasskeyCredentials
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
-import dev.kyralabs.pingogram.core.ui.theme.SharedAxisDistance
+import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.core.ui.transition.rememberSeekableSteps
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTopBar
@@ -210,7 +211,11 @@ fun AuthScreen(
     val spatial = motion.defaultSpatialSpec<IntOffset>()
     val enterFade = motion.defaultEffectsSpec<Float>()
     val exitFade = motion.fastEffectsSpec<Float>()
-    val distance = with(LocalDensity.current) { SharedAxisDistance.roundToPx() }
+    val direction = when {
+        isReducedMotion() -> 0
+        LocalLayoutDirection.current == LayoutDirection.Rtl -> -1
+        else -> 1
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -243,7 +248,7 @@ fun AuthScreen(
             FloodWaitBanner(seconds = state.floodWaitSeconds, totalSeconds = state.floodWaitTotalSeconds)
             CompositionLocalProvider(LocalAuthFloodWait provides (state.floodWaitSeconds != null)) {
                 steps.transition.AnimatedContent(
-                    transitionSpec = { sharedAxisY(spatial, enterFade, exitFade, distance) },
+                    transitionSpec = { sharedAxisX(spatial, enterFade, exitFade, direction) },
                 ) { key ->
                     AuthStepContent(
                         step = steps.stepOf(key, state.step),
@@ -324,21 +329,16 @@ private fun AuthStepContent(
 /** A login step by its screen: the transition switches screens, not the states of one screen. */
 internal typealias StepKey = KClass<out AuthStepUiState>
 
-/**
- * Material shared axis Y (`docs/DESIGN_SYSTEM.md` §5): going forward, the next step rises in from below while the
- * current one rises out, both by [distance] px and fading; going back, the reverse. Spatial and effects springs from
- * `MaterialTheme.motionScheme`.
- */
-
-private fun AnimatedContentTransitionScope<StepKey>.sharedAxisY(
+/** Crossfade with a short directional slide, reversed for back gestures and RTL layouts. */
+private fun AnimatedContentTransitionScope<StepKey>.sharedAxisX(
     spatial: FiniteAnimationSpec<IntOffset>,
     enterFade: FiniteAnimationSpec<Float>,
     exitFade: FiniteAnimationSpec<Float>,
-    distance: Int,
+    layoutDirection: Int,
 ): ContentTransform {
-    val direction = if (targetState.order >= initialState.order) 1 else -1
-    return (slideInVertically(spatial) { direction * distance } + fadeIn(enterFade)) togetherWith
-        (slideOutVertically(spatial) { -direction * distance } + fadeOut(exitFade))
+    val direction = if (targetState.order >= initialState.order) layoutDirection else -layoutDirection
+    return (slideInHorizontally(spatial) { direction * it / 4 } + fadeIn(enterFade)) togetherWith
+        (slideOutHorizontally(spatial) { -direction * it / 8 } + fadeOut(exitFade))
 }
 
 /** The position of a step in the flow, for the direction of transitions. */

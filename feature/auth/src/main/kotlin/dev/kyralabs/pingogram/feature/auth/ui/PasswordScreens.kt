@@ -1,7 +1,6 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -15,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import dev.kyralabs.pingogram.core.ui.illustration.Illustration
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
@@ -49,7 +46,7 @@ fun PasswordScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         centerVertically = true,
         header = {
-            Illustration(Illustrations.s10c, Modifier.widthIn(max = 152.dp))
+            LoginIllustration(Illustrations.s10c)
             Text(
                 stringResource(R.string.auth_password_description),
                 textAlign = TextAlign.Center,
