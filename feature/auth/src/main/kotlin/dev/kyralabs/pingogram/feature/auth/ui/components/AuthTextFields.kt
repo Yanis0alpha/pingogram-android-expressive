@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.theme.verificationCode
@@ -117,6 +116,7 @@ internal fun AuthPasswordField(
     onDone: () -> Unit = {},
 ) {
     var isVisible by rememberSaveable { mutableStateOf(false) }
+    val mask = expressivePasswordMask(value.length)
     val support = error ?: supportingText
     TextField(
         value = value,
@@ -138,7 +138,7 @@ internal fun AuthPasswordField(
                     Text(it, Modifier.semantics { if (error != null) liveRegion = LiveRegionMode.Polite })
                 }
             },
-        visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        visualTransformation = if (isVisible) VisualTransformation.None else mask,
         singleLine = true,
         keyboardOptions =
             KeyboardOptions(
