@@ -52,7 +52,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * name in `titleMediumEmphasized` (after a secret chat's lock, ending in an ellipsis where it is long), the status line
  * in `bodySmall` (a group's online members after its count, in `pingogramColors.online`). One heading and button for
  * screen readers: it opens
- * the profile ([onOpenProfile]) or the info page ([onOpenChatInfo]), the avatar growing into it
+ * the profile ([onOpenProfile]) or the info page ([onOpenChatInfo])
  * (`docs/DESIGN_SYSTEM.md` §5). While someone is doing something in the chat, or while TDLib is not connected
  * ([connecting], whose state then replaces the status), the heading is a polite live region, so screen readers
  * announce it ("Grace is typing…", "Connecting…"); the status is not, as "last seen" changes every minute.
@@ -86,8 +86,7 @@ internal fun ChatTitle(
             }
     val avatar =
         @Composable {
-            val transformKey = avatarTransformKey(userId.takeIf { onOpenProfile != null }, openInfo, header)
-            TitleAvatar(header, title, cluster = !compact, transformKey)
+            TitleAvatar(header, title, cluster = !compact)
         }
     val spacing = MaterialTheme.spacing
     if (compact) {

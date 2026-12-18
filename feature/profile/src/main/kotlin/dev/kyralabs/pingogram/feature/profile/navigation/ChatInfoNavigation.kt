@@ -23,9 +23,7 @@ import dev.kyralabs.pingogram.core.navigation.JoinRequestsRoute
 import dev.kyralabs.pingogram.core.navigation.MemberRightsRoute
 import dev.kyralabs.pingogram.core.navigation.RecentActionsRoute
 import dev.kyralabs.pingogram.core.navigation.WelcomeMessagesRoute
-import dev.kyralabs.pingogram.core.ui.transition.AvatarTransformKey
 import dev.kyralabs.pingogram.core.ui.transition.ProvideNavAnimatedVisibilityScope
-import dev.kyralabs.pingogram.core.ui.transition.avatarTransformTarget
 import dev.kyralabs.pingogram.feature.profile.chatinfo.ChatInfoNavigation
 import dev.kyralabs.pingogram.feature.profile.chatinfo.ChatInfoPage
 import dev.kyralabs.pingogram.feature.profile.chatinfo.INVITE_LINKS_CHANGED_RESULT
@@ -75,10 +73,9 @@ fun NavGraphBuilder.chatInfoScreens(
 ) {
     composable<ChatInfoRoute> { entry ->
         val chatId = entry.toRoute<ChatInfoRoute>().chatId
-        // It grows out of the conversation's avatar, and shrinks back into it.
         ProvideNavAnimatedVisibilityScope(this) {
             ChatInfoScreenRoute(
-                modifier = Modifier.avatarTransformTarget(AvatarTransformKey.chatInfo(chatId)),
+                modifier = Modifier,
                 navigation =
                     ChatInfoNavigation(
                         onBack = onBack,

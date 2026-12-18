@@ -14,11 +14,10 @@ import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.text.resolve
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.transition.AvatarTransformKey
-import dev.kyralabs.pingogram.core.ui.transition.avatarTransform
 
 /**
- * The avatar of [ChatTitle]: the chat's, at `sizes.avatarSmall` in its type's shape, growing into the page that
- * [transformKey] names; where [cluster] (the detailed header) and a group has more than one person who wrote last,
+ * The avatar of [ChatTitle]: the chat's, at `sizes.avatarSmall` in its type's shape; where
+ * [cluster] (the detailed header) and a group has more than one person who wrote last,
  * up to five of them overlapping ([MemberCluster]).
  */
 @Composable
@@ -26,7 +25,6 @@ internal fun TitleAvatar(
     header: ChatHeader,
     title: String,
     cluster: Boolean,
-    transformKey: AvatarTransformKey?,
 ) {
     if (cluster && header.members.size > 1) {
         MemberCluster(header.members)
@@ -36,7 +34,6 @@ internal fun TitleAvatar(
             name = title,
             id = header.chatId,
             size = MaterialTheme.sizes.avatarSmall,
-            modifier = Modifier.avatarTransform(transformKey),
             placeholderIcon = header.placeholderIcon,
             shape = header.avatarShape,
         )
