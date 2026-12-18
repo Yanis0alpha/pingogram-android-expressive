@@ -178,7 +178,7 @@ internal fun PingogramNavigationBar(
             ) {
                 NavigationTabs(selected, onSelect, maxLabelWidth, accountMenu)
             }
-            if (selected != TopLevelDestination.Settings) newChat?.invoke()
+            if (selected == TopLevelDestination.Chats || selected == TopLevelDestination.Contacts) newChat?.invoke()
         }
     }
 }
@@ -289,7 +289,7 @@ private fun NavigationTab(
                 .clip(CircleShape)
                 .indication(interactionSource, ripple())
                 .tabIndicator(indicatorColor, width = { indicatorWidth.value }, alpha = { indicatorAlpha.value })
-                .padding(horizontal = spacing.medium),
+                .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The selected tab's extra room at each side, growing with its indicator in the layout phase. Kept within
@@ -297,7 +297,7 @@ private fun NavigationTab(
         val extraRoom =
             Modifier
                 .revealHorizontally { indicatorWidth.value.coerceIn(0f, 1f) }
-                .width(spacing.large - spacing.medium)
+                .width(4.dp)
         Spacer(extraRoom)
         Box {
             val outline = painterResource(destination.unselectedIcon)
@@ -377,7 +377,7 @@ private fun labelLimit(maxWidth: Dp): Dp {
     val textMeasurer = rememberTextMeasurer(cacheSize = 0)
     val labelsWidth = remember(key) { NavigationLabelWidths.widthPx(key) { textMeasurer } }
     return with(density) {
-        val tabPadding = spacing.medium * 2 * (key.labels.size - 1) + spacing.large * 2
+        val tabPadding = 24.dp * (key.labels.size - 1) + 32.dp
         val icons = ICON_SIZE * key.labels.size + spacing.small
         val toolbarPadding = spacing.small * 2
         minOf(labelsWidth.toDp(), (maxWidth - tabPadding - icons - toolbarPadding).coerceAtLeast(0.dp))

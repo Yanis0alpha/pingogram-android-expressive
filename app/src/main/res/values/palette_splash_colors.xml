@@ -61,6 +61,36 @@
     <!-- The theme mode "System": light here. -->
     <color name="splash_brown_system">#FFFFF8F6</color>
     <color name="splash_brown_system_amoled">#FFFFF8F6</color>
+    <color name="splash_glacier_light">#FFF9F9FF</color>
+    <color name="splash_glacier_dark">#FF0E141C</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_glacier_system">#FFF9F9FF</color>
+    <color name="splash_glacier_system_amoled">#FFF9F9FF</color>
+    <color name="splash_lagoon_light">#FFF1FBFF</color>
+    <color name="splash_lagoon_dark">#FF091518</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_lagoon_system">#FFF1FBFF</color>
+    <color name="splash_lagoon_system_amoled">#FFF1FBFF</color>
+    <color name="splash_iris_light">#FFFCF8FF</color>
+    <color name="splash_iris_dark">#FF13121C</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_iris_system">#FFFCF8FF</color>
+    <color name="splash_iris_system_amoled">#FFFCF8FF</color>
+    <color name="splash_orchid_light">#FFFFF7FC</color>
+    <color name="splash_orchid_dark">#FF17111B</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_orchid_system">#FFFFF7FC</color>
+    <color name="splash_orchid_system_amoled">#FFFFF7FC</color>
+    <color name="splash_ruby_light">#FFFFF8F7</color>
+    <color name="splash_ruby_dark">#FF1D1010</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_ruby_system">#FFFFF8F7</color>
+    <color name="splash_ruby_system_amoled">#FFFFF8F7</color>
+    <color name="splash_jade_light">#FFEFFDF4</color>
+    <color name="splash_jade_dark">#FF0A1611</color>
+    <!-- The theme mode "System": light here. -->
+    <color name="splash_jade_system">#FFEFFDF4</color>
+    <color name="splash_jade_system_amoled">#FFEFFDF4</color>
     <color name="splash_monochrome_light">#FFF9F9F9</color>
     <color name="splash_monochrome_dark">#FF131313</color>
     <!-- The theme mode "System": light here. -->

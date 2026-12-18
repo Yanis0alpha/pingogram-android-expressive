@@ -156,7 +156,7 @@ private fun CardAvatar(account: AccountUiModel) {
 
 /** The phone number, masked until the eye button shows it; always masked while "Hide phone numbers" is on. */
 @Composable
-private fun PhoneNumber(formatted: String) {
+internal fun PhoneNumber(formatted: String) {
     val hiddenEverywhere = LocalPhoneNumbersHidden.current
     var shown by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme

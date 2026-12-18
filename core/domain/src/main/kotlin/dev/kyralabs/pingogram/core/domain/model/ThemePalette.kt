@@ -23,6 +23,12 @@ enum class ThemePalette {
     Indigo,
     Brown,
 
+    Glacier,
+    Lagoon,
+    Iris,
+    Orchid,
+    Ruby,
+    Jade,
     /** Greys only: material-color-utilities' monochrome scheme. */
     Monochrome,
 }

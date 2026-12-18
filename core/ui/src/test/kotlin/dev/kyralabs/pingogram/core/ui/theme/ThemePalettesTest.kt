@@ -135,6 +135,12 @@ class ThemePalettesTest {
                 ThemePalette.Purple to Triple("#FF9C27B0", "#FF7B4E7F", "#FFEBB5ED"),
                 ThemePalette.Indigo to Triple("#FF3F51B5", "#FF515B92", "#FFBAC3FF"),
                 ThemePalette.Brown to Triple("#FF795548", "#FF8F4C33", "#FFFFB59A"),
+                ThemePalette.Glacier to Triple("#FF008CFF", "#FF004684", "#FFA6C8FF"),
+                ThemePalette.Lagoon to Triple("#FF00B9DA", "#FF004C5B", "#FF00D9FF"),
+                ThemePalette.Iris to Triple("#FF715BFF", "#FF3D00D9", "#FFC7BFFF"),
+                ThemePalette.Orchid to Triple("#FFB438FF", "#FF6D00A5", "#FFE5B5FF"),
+                ThemePalette.Ruby to Triple("#FFE40042", "#FF8F0026", "#FFFFB3B5"),
+                ThemePalette.Jade to Triple("#FF009B73", "#FF005039", "#FF00E1A8"),
                 ThemePalette.Monochrome to Triple("#FF9E9E9E", "#FF000000", "#FFFFFFFF"),
             )
     }

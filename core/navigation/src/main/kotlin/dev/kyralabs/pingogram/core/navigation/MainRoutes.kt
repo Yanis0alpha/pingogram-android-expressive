@@ -40,6 +40,10 @@ data class EditContactRoute(
     val userId: Long,
 )
 
+/** Personal account tab. */
+@Serializable
+data object MyProfileTabRoute
+
 /** Settings, `:feature:settings`. */
 @Serializable
 data object SettingsRoute

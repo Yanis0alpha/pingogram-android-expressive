@@ -48,6 +48,12 @@ const PALETTES = [
   { name: 'Purple', seed: '#9C27B0', variant: 'TonalSpot' },
   { name: 'Indigo', seed: '#3F51B5', variant: 'TonalSpot' },
   { name: 'Brown', seed: '#795548', variant: 'TonalSpot' },
+  { name: 'Glacier', seed: '#008CFF', variant: 'Vibrant', minContrast: 0.3 },
+  { name: 'Lagoon', seed: '#00B9DA', variant: 'Vibrant', minContrast: 0.3 },
+  { name: 'Iris', seed: '#715BFF', variant: 'Vibrant', minContrast: 0.3 },
+  { name: 'Orchid', seed: '#B438FF', variant: 'Vibrant', minContrast: 0.3 },
+  { name: 'Ruby', seed: '#E40042', variant: 'Vibrant', minContrast: 0.3 },
+  { name: 'Jade', seed: '#009B73', variant: 'Vibrant', minContrast: 0.3 },
   { name: 'Monochrome', seed: '#9E9E9E', variant: 'Monochrome' },
 ];
 // Material green 500; harmonized toward the active scheme's primary at runtime (§2.2, online indicator).
@@ -125,10 +131,10 @@ const color = (argb) => `Color(${hex(argb)})`;
 const lowerFirst = (name) => name[0].toLowerCase() + name.slice(1);
 const snake = (name) => name.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
 
-function scheme({ seed, variant }, isDark, level) {
+function scheme({ seed, variant, minContrast = 0 }, isDark, level) {
   const Scheme = mcu[`Scheme${variant}`];
   if (typeof Scheme !== 'function') throw new Error(`material-color-utilities has no Scheme${variant}`);
-  return new Scheme(Hct.fromInt(argbFromHex(seed)), isDark, level);
+  return new Scheme(Hct.fromInt(argbFromHex(seed)), isDark, Math.max(level, minContrast));
 }
 
 function roles(s) {

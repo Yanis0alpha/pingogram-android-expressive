@@ -117,6 +117,9 @@ fun NavGraphBuilder.settingsScreen(
     onOpen: (route: Any) -> Unit,
     onScanQrCode: (forDeviceLogin: Boolean) -> Unit,
 ) {
+    composable<dev.kyralabs.pingogram.core.navigation.MyProfileTabRoute> {
+        dev.kyralabs.pingogram.feature.settings.ui.MyProfileTab(onOpen = onOpen)
+    }
     composable<SettingsRoute> { entry ->
         val results = entry.savedStateHandle
         val profileSaved by results.getStateFlow(PROFILE_SAVED_RESULT, false).collectAsStateWithLifecycle()

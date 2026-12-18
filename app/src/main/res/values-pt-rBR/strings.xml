@@ -97,4 +97,5 @@
     <string name="tile_focus_off">Desativado</string>
     <string name="tile_focus_until">%1$s · até %2$s</string>
     <string name="tile_new_message">Nova mensagem</string>
+    <string name="nav_profile">Perfil</string>
 </resources>

@@ -73,6 +73,7 @@ class PingogramNavigationBarTest {
 
         composeRule.onNode(hasText(string(R.string.nav_chats)) and isSelectable()).assertIsSelected()
         iconTab(R.string.nav_contacts).assertIsNotSelected()
+        iconTab(R.string.nav_profile).assertIsNotSelected()
         iconTab(R.string.nav_settings).assertIsNotSelected()
         composeRule.onNode(hasText(string(R.string.nav_contacts))).assertDoesNotExist()
         composeRule.onNode(hasText(string(R.string.nav_settings))).assertDoesNotExist()

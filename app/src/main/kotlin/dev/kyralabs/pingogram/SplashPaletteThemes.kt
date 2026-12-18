@@ -113,6 +113,48 @@ private val PaletteSplashThemes: Map<ThemePalette, IntArray> =
                 R.style.Theme_Pingogram_Starting_Light_Brown,
                 R.style.Theme_Pingogram_Starting_Dark_Brown,
             ),
+        ThemePalette.Glacier to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemGlacier,
+                R.style.Theme_Pingogram_Starting_SystemGlacierAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Glacier,
+                R.style.Theme_Pingogram_Starting_Dark_Glacier,
+            ),
+        ThemePalette.Lagoon to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemLagoon,
+                R.style.Theme_Pingogram_Starting_SystemLagoonAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Lagoon,
+                R.style.Theme_Pingogram_Starting_Dark_Lagoon,
+            ),
+        ThemePalette.Iris to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemIris,
+                R.style.Theme_Pingogram_Starting_SystemIrisAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Iris,
+                R.style.Theme_Pingogram_Starting_Dark_Iris,
+            ),
+        ThemePalette.Orchid to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemOrchid,
+                R.style.Theme_Pingogram_Starting_SystemOrchidAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Orchid,
+                R.style.Theme_Pingogram_Starting_Dark_Orchid,
+            ),
+        ThemePalette.Ruby to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemRuby,
+                R.style.Theme_Pingogram_Starting_SystemRubyAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Ruby,
+                R.style.Theme_Pingogram_Starting_Dark_Ruby,
+            ),
+        ThemePalette.Jade to
+            intArrayOf(
+                R.style.Theme_Pingogram_Starting_SystemJade,
+                R.style.Theme_Pingogram_Starting_SystemJadeAmoled,
+                R.style.Theme_Pingogram_Starting_Light_Jade,
+                R.style.Theme_Pingogram_Starting_Dark_Jade,
+            ),
         ThemePalette.Monochrome to
             intArrayOf(
                 R.style.Theme_Pingogram_Starting_SystemMonochrome,

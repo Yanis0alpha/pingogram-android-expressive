@@ -145,6 +145,78 @@
     <style name="Theme.Pingogram.Starting.Dark.Brown">
         <item name="windowSplashScreenBackground">@color/splash_brown_dark</item>
     </style>
+    <style name="Theme.Pingogram.Starting.SystemGlacier">
+        <item name="windowSplashScreenBackground">@color/splash_glacier_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemGlacierAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_glacier_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Glacier">
+        <item name="windowSplashScreenBackground">@color/splash_glacier_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Glacier">
+        <item name="windowSplashScreenBackground">@color/splash_glacier_dark</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemLagoon">
+        <item name="windowSplashScreenBackground">@color/splash_lagoon_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemLagoonAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_lagoon_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Lagoon">
+        <item name="windowSplashScreenBackground">@color/splash_lagoon_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Lagoon">
+        <item name="windowSplashScreenBackground">@color/splash_lagoon_dark</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemIris">
+        <item name="windowSplashScreenBackground">@color/splash_iris_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemIrisAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_iris_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Iris">
+        <item name="windowSplashScreenBackground">@color/splash_iris_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Iris">
+        <item name="windowSplashScreenBackground">@color/splash_iris_dark</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemOrchid">
+        <item name="windowSplashScreenBackground">@color/splash_orchid_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemOrchidAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_orchid_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Orchid">
+        <item name="windowSplashScreenBackground">@color/splash_orchid_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Orchid">
+        <item name="windowSplashScreenBackground">@color/splash_orchid_dark</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemRuby">
+        <item name="windowSplashScreenBackground">@color/splash_ruby_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemRubyAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_ruby_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Ruby">
+        <item name="windowSplashScreenBackground">@color/splash_ruby_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Ruby">
+        <item name="windowSplashScreenBackground">@color/splash_ruby_dark</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemJade">
+        <item name="windowSplashScreenBackground">@color/splash_jade_system</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.SystemJadeAmoled">
+        <item name="windowSplashScreenBackground">@color/splash_jade_system_amoled</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Light.Jade">
+        <item name="windowSplashScreenBackground">@color/splash_jade_light</item>
+    </style>
+    <style name="Theme.Pingogram.Starting.Dark.Jade">
+        <item name="windowSplashScreenBackground">@color/splash_jade_dark</item>
+    </style>
     <style name="Theme.Pingogram.Starting.SystemMonochrome">
         <item name="windowSplashScreenBackground">@color/splash_monochrome_system</item>
     </style>

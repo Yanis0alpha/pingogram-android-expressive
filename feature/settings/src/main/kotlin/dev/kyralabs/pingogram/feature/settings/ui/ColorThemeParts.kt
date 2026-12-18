@@ -275,8 +275,21 @@ private fun ThemePalette.nameRes(): Int =
         ThemePalette.Purple -> R.string.settings_color_theme_purple
         ThemePalette.Indigo -> R.string.settings_color_theme_indigo
         ThemePalette.Brown -> R.string.settings_color_theme_brown
+        ThemePalette.Glacier -> R.string.settings_color_theme_glacier
+        ThemePalette.Lagoon -> R.string.settings_color_theme_lagoon
+        ThemePalette.Iris -> R.string.settings_color_theme_iris
+        ThemePalette.Orchid -> R.string.settings_color_theme_orchid
+        ThemePalette.Ruby -> R.string.settings_color_theme_ruby
+        ThemePalette.Jade -> R.string.settings_color_theme_jade
         ThemePalette.Monochrome -> R.string.settings_color_theme_monochrome
     }
 
 /** Every generated theme, in the order the page shows them: the brand's first. */
-internal val ThemePalettes = ThemePalette.entries
+internal val ThemePalettes = ThemePalette.entries.sortedBy {
+    when (it) {
+        ThemePalette.Pingogram -> 0
+        ThemePalette.Glacier, ThemePalette.Lagoon, ThemePalette.Iris, ThemePalette.Orchid,
+        ThemePalette.Ruby, ThemePalette.Jade, ThemePalette.Monochrome -> 1
+        else -> 2
+    }
+}

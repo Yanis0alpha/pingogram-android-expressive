@@ -135,4 +135,5 @@
     <!-- The Focus tile's subtitle while a profile is on: its name (%1$s) and when it ends (%2$s, a time such as 18:00) -->
     <string name="tile_focus_until">%1$s · until %2$s</string>
     <string name="tile_new_message">New message</string>
+    <string name="nav_profile">Profile</string>
 </resources>

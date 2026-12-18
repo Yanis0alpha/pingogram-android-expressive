@@ -38,6 +38,24 @@
     <color name="splash_brown_system">#FF1A110E</color>
     <color name="splash_brown_system_amoled">#FF000000</color>
     <!-- The theme mode "System": dark here. -->
+    <color name="splash_glacier_system">#FF0E141C</color>
+    <color name="splash_glacier_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
+    <color name="splash_lagoon_system">#FF091518</color>
+    <color name="splash_lagoon_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
+    <color name="splash_iris_system">#FF13121C</color>
+    <color name="splash_iris_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
+    <color name="splash_orchid_system">#FF17111B</color>
+    <color name="splash_orchid_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
+    <color name="splash_ruby_system">#FF1D1010</color>
+    <color name="splash_ruby_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
+    <color name="splash_jade_system">#FF0A1611</color>
+    <color name="splash_jade_system_amoled">#FF000000</color>
+    <!-- The theme mode "System": dark here. -->
     <color name="splash_monochrome_system">#FF131313</color>
     <color name="splash_monochrome_system_amoled">#FF000000</color>
 </resources>
