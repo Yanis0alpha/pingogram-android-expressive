@@ -3,6 +3,9 @@ package dev.kyralabs.pingogram.feature.auth.ui
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -10,14 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
-import dev.kyralabs.pingogram.core.ui.illustration.Illustration
-import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
+import dev.kyralabs.pingogram.core.ui.R as UiR
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Welcome's hero picture (`docs/adr/0046-illustrations.md`, scene 09), in the mark's place above the wordmark;
+ * Welcome’s logo inside the rotating badge;
  * decorative, so screen readers skip it.
  *
  * Held for about a second ([DEMO_HOLD_MILLIS]), it calls [onHold] with a `LongPress` haptic: the hidden way into the
@@ -30,10 +33,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal fun WelcomeHero(onHold: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val currentOnHold by rememberUpdatedState(onHold)
-    Illustration(
-        scene = Illustrations.s09,
+    Icon(
+        painter = painterResource(UiR.drawable.ic_pingogram),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier =
             Modifier
+                .fillMaxSize(0.56f)
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)

@@ -1,21 +1,32 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,6 +39,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +52,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -97,51 +110,108 @@ fun WelcomeScreen(
     }
     val shape = rememberMorphShape(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, index % 2 == 1)
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
-        val diameter = maxHeight * 0.64f
+        val diameter = maxHeight * 0.768f
+        val centerX = minOf(maxWidth * 0.44f, diameter * 0.47f)
+        val centerY = maxHeight * 0.56f
         Box(
-            Modifier.align(AbsoluteAlignment.BottomLeft)
-                .absoluteOffset(x = -diameter * 0.24f, y = diameter * 0.18f)
-                .requiredSize(diameter)
+            Modifier.align(AbsoluteAlignment.TopLeft)
+                .absoluteOffset(x = centerX - diameter / 2, y = centerY - diameter / 2)
+                .wrapContentSize(AbsoluteAlignment.TopLeft, unbounded = true)
+                .size(diameter)
                 .background(MaterialTheme.colorScheme.tertiaryContainer, shape),
         )
+        val textWidth = minOf(centerX * 1.84f, diameter * 0.68f)
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+            modifier = Modifier.align(AbsoluteAlignment.CenterLeft)
+                .absoluteOffset(x = centerX - textWidth / 2, y = centerY - maxHeight / 2)
+                .width(textWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            ) {
-                Box(Modifier.widthIn(max = 120.dp)) {
-                    WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
-                }
-                Greeting(greetings[index])
-                Wordmark()
-                if (isAppLanguageListAvailable) {
-                    AppLanguageButton(onClick = { onEvent(AuthEvent.OpenAppLanguages) })
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FilledTonalIconButton(onClick = { showLinks = true }, modifier = Modifier.size(64.dp)) {
-                    Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
-                }
-                Button(
-                    onClick = { onEvent(AuthEvent.StartMessaging) },
-                    modifier = Modifier.weight(1f, fill = false).widthIn(min = 164.dp).heightIn(min = 64.dp),
-                    shapes = ButtonDefaults.shapesFor(64.dp),
-                ) {
-                    Text(stringResource(R.string.auth_start_messaging), style = MaterialTheme.typography.titleMedium)
-                    Icon(painterResource(R.drawable.ic_arrow_forward), null, Modifier.padding(start = 12.dp))
-                }
-            }
+            Greeting(greetings[index])
+            Wordmark()
         }
+        val badgeSize = minOf(112.dp, maxHeight * 0.21f, maxWidth * 0.32f)
+        Box(
+            modifier = Modifier.align(AbsoluteAlignment.TopRight).padding(20.dp).size(badgeSize),
+            contentAlignment = Alignment.Center,
+        ) {
+            val turn = if (animate) {
+                rememberInfiniteTransition(label = "LogoBadge").animateFloat(
+                    initialValue = 0f,
+                    targetValue = 360f,
+                    animationSpec = infiniteRepeatable(tween(18000, easing = LinearEasing)),
+                    label = "LogoRotation",
+                )
+            } else {
+                null
+            }
+            Box(
+                Modifier.fillMaxSize().graphicsLayer { rotationZ = turn?.value ?: 0f }
+                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+            )
+            WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
+        }
+        if (isAppLanguageListAvailable) {
+            AppLanguageButton(
+                onClick = { onEvent(AuthEvent.OpenAppLanguages) },
+                modifier = Modifier.align(AbsoluteAlignment.TopLeft).padding(20.dp).widthIn(max = maxWidth * 0.46f),
+            )
+        }
+        WelcomeControls(
+            animate = animate,
+            onMore = { showLinks = true },
+            onStart = { onEvent(AuthEvent.StartMessaging) },
+            modifier = Modifier.align(AbsoluteAlignment.BottomRight).padding(16.dp),
+        )
     }
     if (showLinks) LegalLinks(onEvent, onDismiss = { showLinks = false })
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WelcomeControls(
+    animate: Boolean,
+    onMore: () -> Unit,
+    onStart: () -> Unit,
+    modifier: Modifier,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val expansion by animateFloatAsState(
+        targetValue = if (pressed && animate) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "StartExpansion",
+    )
+    BoxWithConstraints(modifier) {
+        val available = (maxWidth - 84.dp).coerceAtLeast(0.dp)
+        val base = minOf(available * 0.84f, 240.dp)
+        val growth = minOf(48.dp, available - base + 20.dp) * expansion.coerceIn(0f, 1f)
+        val moreSize = 72.dp - growth * 0.45f
+        FilledTonalIconButton(
+            onClick = onMore,
+            modifier = Modifier.align(AbsoluteAlignment.CenterLeft).size(moreSize),
+            shape = CircleShape,
+        ) {
+            Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
+        }
+        Button(
+            onClick = onStart,
+            interactionSource = interactions,
+            modifier = Modifier.absolutePadding(left = moreSize + 12.dp)
+                .width(base + growth).heightIn(min = 80.dp).align(AbsoluteAlignment.CenterLeft),
+            shapes = ButtonDefaults.shapesFor(80.dp),
+        ) {
+            Text(
+                stringResource(R.string.auth_start_messaging),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f, fill = false),
+                autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+                maxLines = 1,
+            )
+            Icon(painterResource(R.drawable.ic_arrow_forward), null, Modifier.padding(start = 12.dp))
+        }
+    }
 }
 
 @Composable
@@ -152,7 +222,9 @@ private fun Greeting(greetingText: String) {
             Text(
                 greeting,
                 style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(maxFontSize = MaterialTheme.typography.displayLarge.fontSize),
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
                 textAlign = TextAlign.Center,
             )
         }
@@ -170,7 +242,7 @@ private fun Wordmark() {
     Icon(
         painter = painterResource(R.drawable.pingogram_wordmark),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier =
             Modifier
                 .widthIn(max = MaterialTheme.sizes.welcomeIllustrationMaxSize * WORDMARK_WIDTH_FRACTION)
