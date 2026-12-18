@@ -109,10 +109,12 @@ class ChatListHeaderTest {
     }
 
     @Test
-    fun `search and the account are named buttons with 48 dp targets that do what the shell says`() {
+    fun `header keeps the search target and omits the account photo`() {
         show()
 
-        listOf(R.string.chat_list_search, R.string.chat_list_your_profile).forEach { label ->
+        composeRule.onNodeWithContentDescription(string(R.string.chat_list_your_profile)).assertDoesNotExist()
+        run {
+            val label = R.string.chat_list_search
             val button = composeRule.onNodeWithContentDescription(string(label)).assertHasClickAction()
             val target =
                 with(composeRule.density) {
@@ -126,7 +128,7 @@ class ChatListHeaderTest {
         }
 
         assertEquals(1, searches)
-        assertEquals(1, accounts)
+        assertEquals(0, accounts)
     }
 
     @Test

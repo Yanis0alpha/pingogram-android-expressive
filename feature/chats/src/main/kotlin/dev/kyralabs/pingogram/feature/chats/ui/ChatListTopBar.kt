@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +26,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -45,11 +47,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -67,11 +74,15 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.domain.model.ConnectionStatus
+import dev.kyralabs.pingogram.core.ui.component.HiddenTitle
 import dev.kyralabs.pingogram.core.ui.component.PausableLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.component.TabHeader
+import dev.kyralabs.pingogram.core.ui.component.TabHeaderTitle
+import dev.kyralabs.pingogram.core.ui.component.pageTitleStyle
 import dev.kyralabs.pingogram.core.ui.component.tabHeaderActionSize
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
 import dev.kyralabs.pingogram.core.ui.theme.sizes
@@ -84,7 +95,7 @@ import kotlinx.coroutines.delay
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
- * The Chats tab's header ([ChatListTopBar], its status from [summary] and its search and account buttons from
+ * The Chats tab's header ([ChatListTopBar], its status from [summary] and its search button from
  * [headerActions]), or the archive's top bar ([ArchiveTopBar]). The folder tabs float over the list's sheet below it
  * ([FolderTabs]).
  */
@@ -135,8 +146,7 @@ internal fun ChatListScreenTopBar(
  * - **Collapsed**: "Chats" in `titleLargeEmphasized` on the dense bar's height (`sizes.denseTopAppBar`, §7); the
  *   status line goes, and while not connected one line says the connection's state.
  * - **Actions**: the archive while its row is hidden ([ChatListTopBarState.hiddenArchive]), Mentions & replies
- *   ([HeaderMentionsButton]), search ([HeaderSearchButton]) and the signed-in user's avatar
- *   ([HeaderAccountButton]), from [actions].
+ *   ([HeaderMentionsButton]), and search ([HeaderSearchButton]).
  *
  * The bar keeps the window margin ([windowMargin]): on medium and wider windows its title lines up with the rows'
  * content. In selection mode it shows how many chats are selected, with a button that clears the selection, no
@@ -172,18 +182,21 @@ internal fun ChatListTopBar(
         // Behind the bar: what the user touches there stays the bar's.
         ConnectedAnnouncement(connection, Modifier.matchParentSize())
         // As wide as the rows below, so the title lines up with them on wide windows.
-        Column(Modifier.widthIn(max = MaterialTheme.sizes.contentMaxWidth)) {
+        Box(Modifier.widthIn(max = MaterialTheme.sizes.contentMaxWidth)) {
+            val continuousTitle = selectedCount == null && connection == ConnectionStatus.Ready
+            var actionWidth by remember { mutableStateOf(0.dp) }
+            val density = LocalDensity.current
             TabHeader(
                 scrollBehavior = scrollBehavior,
                 // Room between the status line or the Catch-up chip (expanded), or the actions (collapsed), and the
                 // folder tabs on the list's sheet below.
                 modifier = Modifier.padding(bottom = MaterialTheme.spacing.small),
                 title = { style ->
-                    SelectionTitle(
-                        title = stringResource(R.string.chat_list_title),
-                        selectedCount = selectedCount,
-                        style = style,
-                    )
+                    if (continuousTitle) {
+                        HiddenTitle(style)
+                    } else {
+                        SelectionTitle(stringResource(R.string.chat_list_title), selectedCount, style)
+                    }
                 },
                 subtitle = { expanded ->
                     if (selectedCount == null) {
@@ -202,21 +215,64 @@ internal fun ChatListTopBar(
                 navigationIcon = { if (selectedCount != null) ClearSelectionButton(onClearSelection) },
                 actions = {
                     if (selectedCount == null) {
-                        state.hiddenArchive?.let { HiddenArchiveButton(it, onOpenArchive) }
-                        HeaderMentionsButton(summary, { actions?.openMentions?.invoke() }, onMarkAllMentionsRead)
-                        if (LocalChatSwipes.current.draftsButton) {
-                            HeaderDraftsButton(summary, onClick = { actions?.openDrafts?.invoke() })
+                        Row(
+                            modifier = Modifier.onSizeChanged { actionWidth = with(density) { it.width.toDp() } },
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            val middle = RoundedCornerShape(6.dp)
+                            val start = RoundedCornerShape(24.dp, 6.dp, 6.dp, 24.dp)
+                            val end = RoundedCornerShape(6.dp, 24.dp, 24.dp, 6.dp)
+                            CompositionLocalProvider(LocalActionShape provides start) {
+                                state.hiddenArchive?.let { HiddenArchiveButton(it, onOpenArchive) }
+                            }
+                            val mentionsShape = if (state.hiddenArchive == null) start else middle
+                            CompositionLocalProvider(LocalActionShape provides mentionsShape) {
+                                HeaderMentionsButton(summary, { actions?.openMentions?.invoke() }, onMarkAllMentionsRead)
+                            }
+                            CompositionLocalProvider(LocalActionShape provides middle) {
+                                if (LocalChatSwipes.current.draftsButton) {
+                                    HeaderDraftsButton(summary, onClick = { actions?.openDrafts?.invoke() })
+                                }
+                                HeaderUnansweredButton(summary, onClick = { actions?.openUnanswered?.invoke() })
+                                HeaderDownloadsButton(onClick = { actions?.openDownloads?.invoke() })
+                            }
+                            CompositionLocalProvider(LocalActionShape provides end) { HeaderSearchButton(actions) }
                         }
-                        HeaderUnansweredButton(summary, onClick = { actions?.openUnanswered?.invoke() })
-                        HeaderDownloadsButton(onClick = { actions?.openDownloads?.invoke() })
-                        HeaderSearchButton(actions)
-                        HeaderAccountButton(summary, actions)
                     }
                 },
                 subtitleExtraHeight = pillRoom,
             )
+            if (continuousTitle) ScrollingChatTitle(scrollBehavior, actionWidth)
         }
     }
+}
+
+private val LocalActionShape = staticCompositionLocalOf<RoundedCornerShape?> { null }
+
+/** One title layer tracks the scroll position instead of crossfading two differently sized labels. */
+@Composable
+private fun ScrollingChatTitle(behavior: TopAppBarScrollBehavior, actionWidth: Dp) {
+    val large = pageTitleStyle(expanded = true)
+    val small = pageTitleStyle(expanded = false)
+    val ratio = small.fontSize.value / large.fontSize.value
+    val height = MaterialTheme.sizes.denseTopAppBar
+    val anchor = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else 0f
+    val margin = windowMargin()
+    TabHeaderTitle(
+        text = stringResource(R.string.chat_list_title),
+        style = large,
+        modifier = Modifier
+            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+            .padding(start = margin, end = margin + actionWidth + 4.dp)
+            .graphicsLayer {
+                val fraction = behavior.state.collapsedFraction.coerceIn(0f, 1f)
+                val scale = 1f + (ratio - 1f) * fraction
+                transformOrigin = TransformOrigin(anchor, 0.5f)
+                scaleX = scale
+                scaleY = scale
+                translationY = height.toPx() * (1f - fraction) + (height.toPx() - size.height) * 0.5f * fraction
+            },
+    )
 }
 
 /**
@@ -367,7 +423,7 @@ internal fun TopBarAction(
         state = rememberTooltipState(),
         enableUserInput = onLongClick == null,
     ) {
-        // 48 dp tonal circles (docs/DESIGN_SYSTEM.md §13.2).
+        // Connected segments on Chats; standalone actions elsewhere.
         val size = tabHeaderActionSize()
         Box(modifier.longPressAction(onLongClick, haptics)) {
             FilledTonalIconButton(
@@ -380,7 +436,8 @@ internal fun TopBarAction(
                             val extra = customActions?.invoke().orEmpty()
                             if (extra.isNotEmpty()) this.customActions = extra
                         },
-                shapes = IconButtonDefaults.shapes(),
+                shapes = LocalActionShape.current?.let { IconButtonShapes(it, MaterialTheme.shapes.small) }
+                    ?: IconButtonDefaults.shapes(),
                 content = icon,
             )
             if (badge != null) {
