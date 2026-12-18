@@ -50,6 +50,7 @@ import dev.kyralabs.pingogram.core.domain.model.SettingsPage
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.ChatsRoute
 import dev.kyralabs.pingogram.core.navigation.LockedChatsRoute
+import dev.kyralabs.pingogram.core.navigation.NewChannelRoute
 import dev.kyralabs.pingogram.core.navigation.NewChatRoute
 import dev.kyralabs.pingogram.core.navigation.PinnedMessagesRoute
 import dev.kyralabs.pingogram.core.navigation.SearchRoute
@@ -293,7 +294,9 @@ fun PingogramApp(
                                 onSelect = { navController.selectTab(it, currentTab, tabReselection) },
                                 accountMenu = accountMenu,
                                 newChat = {
-                                    BarPrimaryActions(barTab, newChatOpen, openNewChat, openNewContact)
+                                    BarPrimaryActions(barTab, newChatOpen, openNewChat, openNewContact) {
+                                        navController.navigate(NewChannelRoute) { launchSingleTop = true }
+                                    }
                                 },
                                 modifier =
                                     Modifier

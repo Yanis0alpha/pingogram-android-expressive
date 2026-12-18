@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +48,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import kotlin.math.abs
 import dev.kyralabs.pingogram.feature.chats.R as ChatsR
 import dev.kyralabs.pingogram.feature.contacts.R as ContactsR
 
@@ -132,7 +130,7 @@ class PingogramNavigationBarTest {
     }
 
     @Test
-    fun `the pill stays centred with New chat beside it, or moves toward the start by what the button misses`() {
+    fun `the pill and New chat are centered together`() {
         composeRule.setContent {
             PingogramTheme(dynamicColor = false) {
                 Box(Modifier.fillMaxSize()) {
@@ -155,13 +153,10 @@ class PingogramNavigationBarTest {
                 .fetchSemanticsNode()
                 .boundsInRoot
 
-        // Centred, or as near the centre as leaves the button its room before the window's margin.
-        val pillCentre = (chats.left + settings.right) / 2
-        val tolerance = with(composeRule.density) { PILL_PADDING_TOLERANCE.toPx() }
-        val margin = with(composeRule.density) { FloatingToolbarDefaults.ScreenOffset.toPx() }
-        val centred = abs(pillCentre - window.center.x) < tolerance
-        val atTheMargin = abs(newChat.right - (window.right - margin)) < tolerance
-        assertTrue("$pillCentre vs ${window.center.x}, ${newChat.right}", centred || atTheMargin)
+        // The end gap is one more spacing.small than the pill's inner padding.
+        val padding = (newChat.left - settings.right) / 2
+        val center = (chats.left - padding + newChat.right) / 2
+        assertEquals(window.center.x, center, with(composeRule.density) { PILL_PADDING_TOLERANCE.toPx() })
         assertTrue("${newChat.left} > ${settings.right}", newChat.left > settings.right)
         assertTrue("${newChat.right} <= ${window.right}", newChat.right <= window.right)
     }
@@ -186,7 +181,7 @@ class PingogramNavigationBarTest {
     }
 
     @Test
-    fun `the pill sits in the same place with and without the New chat button`() {
+    fun `the pill recenters when New chat disappears`() {
         var withButton by mutableStateOf(true)
         composeRule.setContent {
             PingogramTheme(dynamicColor = false) {
@@ -206,7 +201,7 @@ class PingogramNavigationBarTest {
         withButton = false
         composeRule.waitForIdle()
 
-        assertEquals(with, barLeft(), 1f)
+        assertTrue(barLeft() > with)
     }
 
     @Test

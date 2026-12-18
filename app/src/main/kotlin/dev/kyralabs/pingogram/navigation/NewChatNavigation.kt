@@ -18,8 +18,14 @@ import dev.kyralabs.pingogram.feature.contacts.navigation.navigateToNewContact
  */
 internal fun NavGraphBuilder.newChatScreens(navController: NavHostController) {
     val openChatInPlaceOfNewChat = { chatId: Long ->
+        // The pencil can start channel creation without going through the chat picker.
+        val fromPicker = runCatching { navController.getBackStackEntry<NewChatRoute>() }.isSuccess
         navController.navigate(ChatRoute(chatId)) {
-            popUpTo<NewChatRoute> { inclusive = true }
+            if (fromPicker) {
+                popUpTo<NewChatRoute> { inclusive = true }
+            } else {
+                popUpTo<NewChannelRoute> { inclusive = true }
+            }
             launchSingleTop = true
         }
     }

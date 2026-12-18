@@ -154,9 +154,7 @@ private fun Modifier.placedWhile(placed: () -> Boolean): Modifier =
  * Settings tab opens it ([AccountMenuAnchor]).
  *
  * [newChat] (the Chats tab's round "New chat", [BarNewChatButton], or the Contacts tab's "Add contact") sits
- * `spacing.small` beside the pill, at its end. The pill stays centred in the window; only where it and the button's
- * room would not fit side by side does it move toward the start, by what is missing, on every tab alike, so switching
- * tabs never moves it.
+ * `spacing.small` beside the pill. The visible controls are centered together.
  */
 @Composable
 internal fun PingogramNavigationBar(
@@ -171,7 +169,7 @@ internal fun PingogramNavigationBar(
     BoxWithConstraints(modifier.padding(horizontal = FloatingToolbarDefaults.ScreenOffset)) {
         // The button's room is kept on every tab, so changing tabs never switches labels and icons.
         val maxLabelWidth = labelLimit(maxWidth - buttonWidth - gap)
-        PillAndButton(gap, buttonWidth) {
+        PillAndButton(gap) {
             Surface(
                 shape = FloatingToolbarDefaults.ContainerShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -180,21 +178,15 @@ internal fun PingogramNavigationBar(
             ) {
                 NavigationTabs(selected, onSelect, maxLabelWidth, accountMenu)
             }
-            newChat?.invoke()
+            if (selected != TopLevelDestination.Settings) newChat?.invoke()
         }
     }
 }
 
-/**
- * The pill, then the New chat button `gap` after it where there is one: the pill centred in the width, moving toward
- * the start only by what the two would otherwise miss. The button's room ([buttonWidth]) counts on every tab, so the
- * pill sits in the same place whether the button shows or not: where the labels leave too little room, the pill sits a
- * little off centre on every tab rather than moving as the button comes and goes.
- */
+/** Center the visible pill and floating action as one unit. */
 @Composable
 private fun PillAndButton(
     gap: Dp,
-    buttonWidth: Dp,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content) { measurables, constraints ->
@@ -204,10 +196,9 @@ private fun PillAndButton(
         val gapPx = gap.roundToPx()
         val width = constraints.maxWidth
         val height = maxOf(pill.height, button?.height ?: 0)
-        val centred = (width - pill.width) / 2
-        val room = maxOf(button?.width ?: 0, buttonWidth.roundToPx())
-        val missing = centred + pill.width + gapPx + room - width
-        val pillX = (centred - missing.coerceAtLeast(0)).coerceAtLeast(0)
+        val actionWidth = button?.width ?: 0
+        val groupWidth = pill.width + if (actionWidth > 0) gapPx + actionWidth else 0
+        val pillX = ((width - groupWidth) / 2).coerceAtLeast(0)
         layout(width, height) {
             pill.placeRelative(pillX, (height - pill.height) / 2)
             button?.placeRelative(pillX + pill.width + gapPx, (height - button.height) / 2)

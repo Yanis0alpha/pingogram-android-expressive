@@ -6,16 +6,19 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -28,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.predictiveBackScale
@@ -36,7 +40,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 /**
  * The selection toolbar (`REQUIREMENTS.md` FR-L8, `docs/DESIGN_SYSTEM.md` §6): an expressive
- * [HorizontalFloatingToolbar] in vibrant colors with one [IconButton] per action on the selected chats, named by its
+ * [HorizontalFloatingToolbar] in vibrant colors with one [FilledTonalIconButton] per action on the selected chats, named by its
  * label for screen readers and in a [PlainTooltip] on a long press or hover. Five buttons fit the narrowest phones at
  * any font scale, as icons do not grow with it.
  */
@@ -52,15 +56,23 @@ internal fun SelectionToolbar(
         modifier = modifier,
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
     ) {
-        actions.forEach { action ->
-            val label = stringResource(action.label)
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                tooltip = { PlainTooltip { Text(label) } },
-                state = rememberTooltipState(),
-            ) {
-                IconButton(onClick = { onAction(action) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(painter = painterResource(action.icon), contentDescription = label)
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            actions.forEachIndexed { index, action ->
+                val label = stringResource(action.label)
+                TooltipBox(
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                    tooltip = { PlainTooltip { Text(label) } },
+                    state = rememberTooltipState(),
+                ) {
+                    val start = if (index == 0) 24.dp else 6.dp
+                    val end = if (index == actions.lastIndex) 24.dp else 6.dp
+                    FilledTonalIconButton(
+                        onClick = { onAction(action) },
+                        modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(start, end, end, start),
+                    ) {
+                        Icon(painter = painterResource(action.icon), contentDescription = label)
+                    }
                 }
             }
         }

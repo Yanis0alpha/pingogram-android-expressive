@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -61,9 +63,8 @@ internal fun BarNewChatButton(
             onClick = onClick,
             modifier = transform.size(size),
             shape = shape,
-            // The bar's own color (`docs/DESIGN_SYSTEM.md` §6.1).
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
             Icon(
                 painter = painterResource(UiR.drawable.ic_edit),
@@ -123,10 +124,36 @@ internal fun BarPrimaryActions(
     newChatOpen: Boolean,
     onNewChat: () -> Unit,
     onNewContact: () -> Unit,
+    onNewChannel: () -> Unit = {},
 ) {
+    val shown = tab == TopLevelDestination.Chats && !newChatOpen
+    var expanded by remember(shown) { mutableStateOf(false) }
     Box {
-        BarNewChatButton(shown = tab == TopLevelDestination.Chats && !newChatOpen, onClick = onNewChat)
+        BarNewChatButton(shown = shown, onClick = { expanded = true })
         BarAddContactButton(shown = tab == TopLevelDestination.Contacts, onClick = onNewContact)
+        if (shown) {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
+                val items = listOf(
+                    Triple(ChatsR.string.new_chat, UiR.drawable.ic_chat, onNewChat),
+                    Triple(ChatsR.string.new_chat_contact, UiR.drawable.ic_person_add, onNewContact),
+                    Triple(ChatsR.string.new_chat_channel, UiR.drawable.ic_campaign, onNewChannel),
+                )
+                for ((label, icon, launch) in items) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(label)) },
+                        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+                        onClick = {
+                            expanded = false
+                            launch()
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 

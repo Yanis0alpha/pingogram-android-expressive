@@ -83,11 +83,14 @@ internal fun StoryRingsRow(
     val motionScheme = MaterialTheme.motionScheme
     val spacing = MaterialTheme.spacing
     LazyRow(
-        modifier = modifier.testTag(STORY_RINGS_TEST_TAG),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = spacing.small, vertical = spacing.extraSmall)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .testTag(STORY_RINGS_TEST_TAG),
         state = listState,
-        // The first avatar on the window margin, in line with the chat rows' (its ring, spacing.extraSmall wider,
-        // just outside it), and spacing.medium below the folder bar (docs/DESIGN_SYSTEM.md §7).
-        contentPadding = PaddingValues(start = spacing.extraSmall, end = spacing.extraSmall, bottom = spacing.small),
+        contentPadding = PaddingValues(horizontal = spacing.extraSmall, vertical = spacing.small),
         horizontalArrangement = Arrangement.spacedBy(spacing.extraSmall),
     ) {
         items(rings, key = { it.chatId }, contentType = { STORY_RING }) { ring ->
