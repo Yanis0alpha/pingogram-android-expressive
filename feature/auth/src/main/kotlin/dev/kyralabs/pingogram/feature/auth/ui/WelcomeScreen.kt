@@ -1,77 +1,103 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
-import dev.kyralabs.pingogram.core.ui.theme.AvatarColors
-import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
 import dev.kyralabs.pingogram.core.ui.theme.rememberMorphShape
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
+import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.feature.auth.R
+import dev.kyralabs.pingogram.feature.auth.ui.components.AppLanguageButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
+import dev.kyralabs.pingogram.feature.auth.ui.components.isAppLanguageListAvailable
 import dev.kyralabs.pingogram.feature.auth.ui.components.isCompactWidthWindow
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import dev.kyralabs.pingogram.core.ui.R as UiR
+import kotlinx.coroutines.delay
 
-/**
- * FR-A1 (`docs/DESIGN_SYSTEM.md` §6 "Welcome", board 23 with ADR 0046): its hero picture ([WelcomeHero], scene 09),
- * the wordmark as the heading, what Pingogram is ("Your Telegram account, in Material 3 Expressive.") and an honest
- * note that it is not Telegram's own app (CLAUDE.md rule 3), "Start messaging", Telegram's terms of service and
- * privacy policy, and Pingogram's own privacy policy. On wide windows and in landscape the picture and the wordmark are
- * the start pane, the rest the end one.
- */
+private val greetings = listOf("Hello", "Bonjour", "Azul", "مرحبا", "Hola", "Ciao", "Hallo", "こんにちは")
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun WelcomeGreeting(onHold: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0].language
+    val first = when (locale) {
+        "fr" -> 1
+        "kab", "tzm" -> 2
+        "ar" -> 3
+        "es" -> 4
+        "it" -> 5
+        "de" -> 6
+        "ja" -> 7
+        else -> 0
+    }
+    var index by remember(first) { mutableIntStateOf(first) }
+    val animate = !isReducedMotion() && !LocalInspectionMode.current
+    LaunchedEffect(first, animate) {
+        if (animate) {
+            while (true) {
+                delay(2800L)
+                index = (index + 1) % greetings.size
+            }
+        } else {
+            index = first
+        }
+    }
+    val shape = rememberMorphShape(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, index % 2 == 1)
+    Box(
+        modifier = Modifier.size(172.dp).background(MaterialTheme.colorScheme.secondaryContainer, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.widthIn(max = 132.dp)) { WelcomeHero(onHold = onHold) }
+    }
+    // Keep the accessible heading stable while the decorative greetings rotate.
+    Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        StateCrossfade(greetings[index], label = "WelcomeGreeting") { greeting ->
+            Text(
+                greeting,
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 @Composable
 fun WelcomeScreen(
     onEvent: (AuthEvent) -> Unit,
@@ -82,7 +108,7 @@ fun WelcomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         centerVertically = true,
         header = {
-            WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
+            WelcomeGreeting(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
             Wordmark()
         },
         actions = { WelcomeActions(onEvent = onEvent) },
@@ -106,7 +132,7 @@ fun WelcomeScreen(
 
 /**
  * Pingogram's wordmark (`art/logo_full_mono.svg`) as the screen's heading, "Pingogram" for screen readers, in
- * `onSurface`: one color from the theme, like the mark (`docs/DESIGN_SYSTEM.md` §8). Three quarters of the width, at
+ * `onSurface`: one color from the theme, like the mark (`docs/DESIGN_SYSTEM.md` §8). Less than half the width, at
  * most as wide as the logo's illustration lets it.
  */
 @Composable
@@ -135,6 +161,12 @@ private fun Wordmark() {
  */
 @Composable
 private fun ColumnScope.WelcomeActions(onEvent: (AuthEvent) -> Unit) {
+    if (isAppLanguageListAvailable) {
+        AppLanguageButton(
+            onClick = { onEvent(AuthEvent.OpenAppLanguages) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        )
+    }
     AuthPrimaryButton(
         text = stringResource(R.string.auth_start_messaging),
         onClick = { onEvent(AuthEvent.StartMessaging) },
@@ -170,7 +202,7 @@ private fun ColumnScope.WelcomeActions(onEvent: (AuthEvent) -> Unit) {
     }
 }
 
-private const val WORDMARK_WIDTH_FRACTION = 0.75f
+private const val WORDMARK_WIDTH_FRACTION = 0.42f
 
 /** The wordmark's width over its height (`pingogram_wordmark`'s viewport, 456 by 77). */
 private const val WORDMARK_ASPECT_RATIO = 456f / 77f

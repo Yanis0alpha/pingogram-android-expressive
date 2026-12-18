@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.auth.ui
 
+import dev.kyralabs.pingogram.core.domain.model.ConnectionStatus
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -43,7 +44,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.PasskeyAssertion
-import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.passkey.PasskeyCredentials
 import dev.kyralabs.pingogram.core.ui.passkey.PasskeyResult
@@ -53,12 +53,10 @@ import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.theme.SharedAxisDistance
 import dev.kyralabs.pingogram.core.ui.transition.rememberSeekableSteps
 import dev.kyralabs.pingogram.feature.auth.R
-import dev.kyralabs.pingogram.feature.auth.ui.components.AppLanguageButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTopBar
 import dev.kyralabs.pingogram.feature.auth.ui.components.ConnectionBanner
 import dev.kyralabs.pingogram.feature.auth.ui.components.FloodWaitBanner
 import dev.kyralabs.pingogram.feature.auth.ui.components.LocalAuthFloodWait
-import dev.kyralabs.pingogram.feature.auth.ui.components.isAppLanguageListAvailable
 import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
 
@@ -216,27 +214,20 @@ fun AuthScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            AuthTopBar(
-                connection = state.connection,
-                loginTitle =
-                    when (val step = state.step) {
-                        is AuthStepUiState.PhoneNumber ->
-                            if (step.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title
-                        is AuthStepUiState.Code -> R.string.auth_code_title
-                        is AuthStepUiState.Password -> R.string.auth_password_title
-                        else -> null
-                    },
-                onBack = if (state.canGoBack) ({ onEvent(AuthEvent.Back) }) else null,
-                actions = {
-                    // The language button only on Welcome, before anything else is asked (board 23).
-                    StateCrossfade(
-                        targetState = state.step == AuthStepUiState.Welcome && isAppLanguageListAvailable,
-                        label = "AuthLanguage",
-                    ) { shown ->
-                        if (shown) AppLanguageButton(onClick = { onEvent(AuthEvent.OpenAppLanguages) })
-                    }
-                },
-            )
+            if (state.step != AuthStepUiState.Welcome || state.connection != ConnectionStatus.Ready) {
+                AuthTopBar(
+                    connection = state.connection,
+                    loginTitle =
+                        when (val step = state.step) {
+                            is AuthStepUiState.PhoneNumber ->
+                                if (step.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title
+                            is AuthStepUiState.Code -> R.string.auth_code_title
+                            is AuthStepUiState.Password -> R.string.auth_password_title
+                            else -> null
+                        },
+                    onBack = if (state.canGoBack) ({ onEvent(AuthEvent.Back) }) else null,
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->

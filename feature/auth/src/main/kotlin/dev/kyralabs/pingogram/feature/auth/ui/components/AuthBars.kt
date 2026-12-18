@@ -152,7 +152,7 @@ internal fun AppLanguageButton(
     FilledTonalButton(
         onClick = onClick,
         shapes = ButtonDefaults.shapes(),
-        modifier = modifier.padding(end = MaterialTheme.spacing.small).semantics { contentDescription = description },
+        modifier = modifier.semantics { contentDescription = description },
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_language),
