@@ -25,6 +25,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             apply(plugin = "pingogram.detekt")
             apply(plugin = "pingogram.ktlint")
 
+            val armv7Only = providers.gradleProperty("pingogram.armv7Only").orNull == "true"
             val version = PingogramVersion.parse(providers.gradleProperty("version").orNull)
             val secrets = TelegramSecrets.parse(rootFileText(TelegramSecrets.FILE_NAME))
 
@@ -49,9 +50,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     include(
                         *PingogramVersion.ABI_INDEX.keys
                             .filterNotNull()
+                            .filter { !armv7Only || it == "armeabi-v7a" }
                             .toTypedArray(),
                     )
-                    isUniversalApk = true
+                    isUniversalApk = !armv7Only
                 }
                 // Some AndroidX libraries (androidx.graphics:graphics-path) also ship native code for ABIs
                 // TDLib is not built for. Packaging it would let such devices install the app and crash
