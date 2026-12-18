@@ -70,14 +70,14 @@ class PingogramNavigationBarTest {
     private val selections = mutableListOf<TopLevelDestination>()
 
     @Test
-    fun `every tab shows its label on a phone, the selected one with its icon`() {
+    fun `only the selected tab shows its label on a phone`() {
         setBar(selected = TopLevelDestination.Chats)
 
         composeRule.onNode(hasText(string(R.string.nav_chats)) and isSelectable()).assertIsSelected()
-        composeRule.onNode(hasText(string(R.string.nav_contacts)) and isSelectable()).assertIsNotSelected()
-        composeRule.onNode(hasText(string(R.string.nav_settings)) and isSelectable()).assertIsNotSelected()
-        // The labels name the tabs: no icon of the tabs not selected is heard on its own.
-        composeRule.onAllNodes(hasContentDescription(string(R.string.nav_contacts))).assertCountEquals(0)
+        iconTab(R.string.nav_contacts).assertIsNotSelected()
+        iconTab(R.string.nav_settings).assertIsNotSelected()
+        composeRule.onNode(hasText(string(R.string.nav_contacts))).assertDoesNotExist()
+        composeRule.onNode(hasText(string(R.string.nav_settings))).assertDoesNotExist()
     }
 
     @Test
@@ -247,6 +247,9 @@ class PingogramNavigationBarTest {
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
         val after = barLeft()
+        iconTab(R.string.nav_chats).assertIsNotSelected()
+        composeRule.onNode(hasText(string(R.string.nav_contacts)) and isSelectable()).assertIsSelected()
+        composeRule.onNode(hasText(string(R.string.nav_chats))).assertDoesNotExist()
 
         // The labels' widths differ a little, so the bar may settle a few pixels away; on the way it stays between,
         // give or take the spring's overshoot.

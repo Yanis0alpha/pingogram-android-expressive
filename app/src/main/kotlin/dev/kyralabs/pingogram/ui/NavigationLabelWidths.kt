@@ -24,14 +24,14 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * How wide the floating navigation bar's labels are, kept for the process (`docs/PERFORMANCE.md` §2): every tab's label
- * in `labelLarge`, plus the most one grows when it is the selected tab's `labelLargeEmphasized`. [labelsFit] adds the
+ * in `labelLarge`, plus the most one grows when it is the selected tab's `labelLargeEmphasized`. [labelLimit] adds the
  * tabs' padding and the selected tab's icon to decide whether the labels show.
  *
  * Measuring the three labels in two styles cost the first frame of every start (`StartupBenchmark`, without a baseline
  * profile: cold +19%, the warm first frame +18–22% after #494). Now [warmUp] measures them off the main thread while
  * the activity is created, so the first frame finds the width here; a warm start, in the same process, measures
  * nothing. Where the first frame asks for a [Key] [warmUp] did not measure (high contrast's grade, another language
- * before Android 13), [labelsFit] measures in the same way, so the labels never switch after.
+ * before Android 13), [labelLimit] measures in the same way, so the labels never switch after.
  */
 internal object NavigationLabelWidths {
     /** What the labels' width depends on. */
@@ -87,7 +87,7 @@ internal object NavigationLabelWidths {
      * Measures the labels' width of [key] with [measurer], keeping nothing, without emoji support: Compose's emoji
      * status makes its snapshot state on the first paragraph with emoji support, on that paragraph's thread. Made by
      * [warmUp] after a composition took its snapshot, it could not be read in that composition, and the first frame
-     * measuring the labels as well ([labelsFit]) threw. The labels hold no emoji, so the width is the same.
+     * measuring the labels as well ([labelLimit]) threw. The labels hold no emoji, so the width is the same.
      */
     fun measure(
         key: Key,
@@ -98,11 +98,8 @@ internal object NavigationLabelWidths {
             style: TextStyle,
         ): Int = measurer.measure(label, style, maxLines = 1).size.width
 
-        val labelStyle = key.label.withoutEmojiSupport()
         val emphasizedStyle = key.emphasized.withoutEmojiSupport()
-        val plain = key.labels.map { width(it, labelStyle) }
-        val growth = key.labels.indices.maxOf { width(key.labels[it], emphasizedStyle) - plain[it] }
-        return plain.sum() + growth
+        return key.labels.maxOf { width(it, emphasizedStyle) }
     }
 
     private fun TextStyle.withoutEmojiSupport(): TextStyle {
