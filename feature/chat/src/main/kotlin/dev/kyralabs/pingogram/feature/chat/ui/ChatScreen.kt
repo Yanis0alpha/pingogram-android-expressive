@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -248,24 +249,26 @@ internal fun ChatScreen(
                 // A read channel's next unread one, outside selection mode and search.
                 nextChannel = nextChannel.takeIf { state.selection == null && search == null },
                 bottomBar = {
-                    ChatScreenBottomBar(
-                        state = state,
-                        known = known,
-                        search = search,
-                        recording = recording,
-                        recordMode = recordMode,
-                        composerText = composerText,
-                        composerFocus = composerFocus,
-                        selectionBack = { selectionBack.value },
-                        onEvent = onEvent,
-                        onSent = scrollToSent,
-                        emojiPanel = emojiPanel,
-                        onEmojiPanelEvent = onEmojiPanelEvent,
-                        commandSuggestions = commandSuggestions,
-                        inlineResults = inlineResults,
-                        botReply = botReply,
-                        hasCamera = attach.hasCamera,
-                    ) { option -> if (option == null) attachMenuOpen = true else attach.onPick(option) }
+                    Box(Modifier.graphicsLayer { alpha = 1f - lift.visibility.coerceIn(0f, 1f) }) {
+                        ChatScreenBottomBar(
+                            state = state,
+                            known = known,
+                            search = search,
+                            recording = recording,
+                            recordMode = recordMode,
+                            composerText = composerText,
+                            composerFocus = composerFocus,
+                            selectionBack = { selectionBack.value },
+                            onEvent = onEvent,
+                            onSent = scrollToSent,
+                            emojiPanel = emojiPanel,
+                            onEmojiPanelEvent = onEmojiPanelEvent,
+                            commandSuggestions = commandSuggestions,
+                            inlineResults = inlineResults,
+                            botReply = botReply,
+                            hasCamera = attach.hasCamera,
+                        ) { option -> if (option == null) attachMenuOpen = true else attach.onPick(option) }
+                    }
                 },
                 onOpenScheduledMessages = onOpenScheduledMessages,
                 welcome = welcome,

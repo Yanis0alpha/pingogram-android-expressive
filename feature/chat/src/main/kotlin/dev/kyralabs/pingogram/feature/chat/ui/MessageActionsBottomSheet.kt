@@ -194,8 +194,8 @@ internal fun MoreReactionsButton(onClick: () -> Unit) {
         modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
         colors =
             IconButtonDefaults.filledIconButtonColors(
-                containerColor = scheme.surfaceContainerHighest,
-                contentColor = scheme.onSurfaceVariant,
+                containerColor = scheme.primaryContainer,
+                contentColor = scheme.onPrimaryContainer,
             ),
     ) {
         Icon(
