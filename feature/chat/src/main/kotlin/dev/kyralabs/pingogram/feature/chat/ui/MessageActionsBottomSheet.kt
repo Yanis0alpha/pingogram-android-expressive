@@ -235,8 +235,8 @@ private fun ActionItem(
         listOf(
             MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Puffy,
             MaterialShapes.Clover4Leaf, MaterialShapes.Cookie4Sided, MaterialShapes.Cookie12Sided,
-        ).random().toShape()
-    }
+        ).random()
+    }.toShape()
     val palette = when (action) {
         MessageAction.Delete, MessageAction.Report -> ThemePalette.Red
         MessageAction.Reply, MessageAction.Resend -> ThemePalette.Green

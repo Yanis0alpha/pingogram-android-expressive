@@ -17,12 +17,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -165,5 +167,15 @@ private fun ColorWheel(seed: Int, change: (Int) -> Unit) {
         drawCircle(Color.White, 9.dp.toPx(), point, style = Stroke(2.dp.toPx()))
     }
     val label = stringResource(R.string.palette_brightness)
-    Slider(value = brightness, onValueChange = { brightness = it; update() }, modifier = Modifier.semantics { contentDescription = label })
+    val slider = remember { SliderState(brightness, 0, 0f..1f) }
+    Slider(
+        state = slider,
+        onValueChange = { value ->
+            slider.value = value
+            brightness = value
+            update()
+        },
+        onValueChangeFinished = {},
+        modifier = Modifier.semantics { contentDescription = label },
+    )
 }
