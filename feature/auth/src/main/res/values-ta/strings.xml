@@ -13,7 +13,6 @@
     <string name="auth_terms_of_service">சேவை விதிமுறைகள்</string>
     <string name="auth_privacy_policy">தனியுரிமைக் கொள்கை</string>
     <string name="auth_pingogram_privacy_policy">Pingogram-இன் தனியுரிமைக் கொள்கை</string>
-    <string name="auth_welcome_tagline">உங்கள் Telegram கணக்கு, Material 3 Expressive வடிவில்.</string>
     <string name="auth_welcome_disclaimer">இது அதிகாரப்பூர்வமற்ற கிளையன்ட், Telegram உருவாக்கியது அல்ல.</string>
     <string name="auth_app_language">செயலி மொழி: %1$s</string>
     <string name="auth_start_messaging">செய்தி அனுப்பத் தொடங்கு</string>
