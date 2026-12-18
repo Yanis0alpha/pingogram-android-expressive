@@ -41,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -135,26 +134,10 @@ fun WelcomeScreen(
             Wordmark()
         }
         val badgeSize = minOf(112.dp, maxHeight * 0.21f, maxWidth * 0.32f)
-        Box(
+        AuthLogoBadge(
             modifier = Modifier.align(AbsoluteAlignment.TopRight).padding(20.dp).size(badgeSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            val turn = if (animate) {
-                rememberInfiniteTransition(label = "LogoBadge").animateFloat(
-                    initialValue = 0f,
-                    targetValue = 360f,
-                    animationSpec = infiniteRepeatable(tween(18000, easing = LinearEasing)),
-                    label = "LogoRotation",
-                )
-            } else {
-                null
-            }
-            Box(
-                Modifier.fillMaxSize().graphicsLayer { rotationZ = turn?.value ?: 0f }
-                    .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
-            )
-            WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
-        }
+            onHold = { onEvent(AuthEvent.ShowDemoDialog) },
+        )
         if (isAppLanguageListAvailable) {
             AppLanguageButton(
                 onClick = { onEvent(AuthEvent.OpenAppLanguages) },
@@ -329,4 +312,47 @@ private fun LoadingScreenPreview() {
 @Composable
 private fun LoggingOutScreenPreview() {
     AuthScreenPreview(AuthPreviewData.loggingOut)
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun AuthLogoBadge(
+    modifier: Modifier = Modifier,
+    onHold: (() -> Unit)? = null,
+) {
+    val animate = !isReducedMotion() && !LocalInspectionMode.current
+    var flower by remember { mutableStateOf(false) }
+    LaunchedEffect(animate) {
+        while (animate) {
+            delay(2800L)
+            flower = !flower
+        }
+    }
+    val shape = rememberMorphShape(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, animate && flower)
+    val turn = if (animate) {
+        rememberInfiniteTransition(label = "LogoBadge").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(18000, easing = LinearEasing)),
+            label = "LogoRotation",
+        )
+    } else {
+        null
+    }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().graphicsLayer { rotationZ = turn?.value ?: 0f }
+                .background(MaterialTheme.colorScheme.primaryContainer, shape),
+        )
+        if (onHold != null) {
+            WelcomeHero(onHold = onHold)
+        } else {
+            Icon(
+                painter = painterResource(UiR.drawable.ic_pingogram),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.fillMaxSize(0.56f),
+            )
+        }
+    }
 }

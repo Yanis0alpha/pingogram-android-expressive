@@ -33,6 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -230,6 +232,11 @@ fun AuthScreen(
                             is AuthStepUiState.Password -> R.string.auth_password_title
                             else -> null
                         },
+                    actions = {
+                        if (state.step != AuthStepUiState.Welcome) {
+                            AuthLogoBadge(Modifier.padding(end = 8.dp).size(48.dp))
+                        }
+                    },
                     onBack = if (state.canGoBack) ({ onEvent(AuthEvent.Back) }) else null,
                 )
             }
