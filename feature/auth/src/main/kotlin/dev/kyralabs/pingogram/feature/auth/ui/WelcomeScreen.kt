@@ -207,8 +207,8 @@ private fun WelcomeControls(
             interactionSource = moreInteractions,
             modifier = Modifier.align(AbsoluteAlignment.CenterLeft).width(moreWidth).height(72.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
