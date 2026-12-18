@@ -3,9 +3,12 @@ package dev.kyralabs.pingogram.feature.contacts.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import dev.kyralabs.pingogram.core.navigation.ContactsRoute
 import dev.kyralabs.pingogram.core.navigation.EditContactRoute
 import dev.kyralabs.pingogram.core.navigation.NewContactRoute
+import dev.kyralabs.pingogram.core.ui.component.ActionSheet
+import dev.kyralabs.pingogram.core.ui.component.SheetDialogProperties
 import dev.kyralabs.pingogram.core.navigation.BirthdaysRoute as BirthdaysDestination
 import dev.kyralabs.pingogram.feature.contacts.ui.ContactsRoute as ContactsScreenRoute
 import dev.kyralabs.pingogram.feature.contacts.ui.EditContactRoute as EditContactScreenRoute
@@ -49,7 +52,9 @@ fun NavGraphBuilder.contactScreens(
     onOpenChat: (chatId: Long) -> Unit = {},
 ) {
     composable<BirthdaysDestination> { BirthdaysScreenRoute(onBack = onBack, onOpenChat = onOpenChat) }
-    composable<NewContactRoute> { NewContactScreenRoute(onBack = onBack, onAdded = { onBack() }) }
+    dialog<NewContactRoute>(dialogProperties = SheetDialogProperties) {
+        ActionSheet(onBack) { NewContactScreenRoute(onBack = onBack, onAdded = { onBack() }) }
+    }
     composable<EditContactRoute> { EditContactScreenRoute(onBack = onBack, onDone = onBack) }
 }
 

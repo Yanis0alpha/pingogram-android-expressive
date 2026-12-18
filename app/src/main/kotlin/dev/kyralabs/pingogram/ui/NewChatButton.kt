@@ -1,42 +1,57 @@
 package dev.kyralabs.pingogram.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.kyralabs.pingogram.core.navigation.NewChatRoute
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.transition.ProvideNavAnimatedVisibilityScope
+import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.feature.chats.navigation.newChatButtonTransform
 import dev.kyralabs.pingogram.navigation.TopLevelDestination
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -55,8 +70,9 @@ internal fun BarNewChatButton(
     shown: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    expanded: Boolean = false,
 ) {
-    val shape = CircleShape
+    val shape = MaterialTheme.shapes.large
     val size = MaterialTheme.sizes.floatingNavigationBar
     NewChatButtonSlot(shown = shown, shape = shape, modifier = modifier.size(size)) { transform ->
         FloatingToolbarDefaults.StandardFloatingActionButton(
@@ -67,7 +83,7 @@ internal fun BarNewChatButton(
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ) {
             Icon(
-                painter = painterResource(UiR.drawable.ic_edit),
+                painter = painterResource(if (expanded) UiR.drawable.ic_close else UiR.drawable.ic_edit),
                 contentDescription = stringResource(ChatsR.string.new_chat),
             )
         }
@@ -129,28 +145,60 @@ internal fun BarPrimaryActions(
     val shown = tab == TopLevelDestination.Chats && !newChatOpen
     var expanded by remember(shown) { mutableStateOf(false) }
     Box {
-        BarNewChatButton(shown = shown, onClick = { expanded = true })
+        BarNewChatButton(shown = shown, onClick = { expanded = !expanded }, expanded = expanded)
         BarAddContactButton(shown = tab == TopLevelDestination.Contacts, onClick = onNewContact)
-        if (shown) {
-            DropdownMenu(
-                expanded = expanded,
+        if (shown && expanded) {
+            val offset = with(LocalDensity.current) { (MaterialTheme.sizes.floatingNavigationBar + 8.dp).roundToPx() }
+            Popup(
+                alignment = Alignment.BottomEnd,
+                offset = IntOffset(0, -offset),
                 onDismissRequest = { expanded = false },
-                shape = MaterialTheme.shapes.extraLarge,
+                properties = PopupProperties(focusable = true),
             ) {
-                val items = listOf(
-                    Triple(ChatsR.string.new_chat, UiR.drawable.ic_chat, onNewChat),
-                    Triple(ChatsR.string.new_chat_contact, UiR.drawable.ic_person_add, onNewContact),
-                    Triple(ChatsR.string.new_chat_channel, UiR.drawable.ic_campaign, onNewChannel),
-                )
-                for ((label, icon, launch) in items) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label)) },
-                        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-                        onClick = {
-                            expanded = false
-                            launch()
-                        },
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(4.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val items = listOf(
+                        Triple(ChatsR.string.new_chat, UiR.drawable.ic_chat, onNewChat),
+                        Triple(ChatsR.string.new_chat_contact, UiR.drawable.ic_person_add, onNewContact),
+                        Triple(ChatsR.string.new_chat_channel, UiR.drawable.ic_campaign, onNewChannel),
                     )
+                    items.forEachIndexed { index, (label, icon, launch) ->
+                        val reduced = isReducedMotion()
+                        val progress = remember { Animatable(if (reduced) 1f else 0f) }
+                        LaunchedEffect(reduced) {
+                            if (reduced) progress.snapTo(1f)
+                            else progress.animateTo(1f, tween(210, delayMillis = (items.lastIndex - index) * 40))
+                        }
+                        Surface(
+                            onClick = {
+                                expanded = false
+                                launch()
+                            },
+                            modifier = Modifier.heightIn(min = 52.dp).graphicsLayer {
+                                transformOrigin = TransformOrigin(1f, 1f)
+                                alpha = progress.value
+                                scaleX = 0.8f + progress.value * 0.2f
+                                scaleY = scaleX
+                                translationY = (1f - progress.value) * 16.dp.toPx()
+                            },
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shape = CircleShape,
+                            shadowElevation = 3.dp,
+                        ) {
+                            androidx.compose.foundation.layout.Row(
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(painterResource(icon), contentDescription = null)
+                                Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+                            }
+                        }
+                    }
                 }
             }
         }

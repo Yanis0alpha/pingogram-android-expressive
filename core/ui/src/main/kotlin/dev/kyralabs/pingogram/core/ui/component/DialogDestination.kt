@@ -1,8 +1,13 @@
 package dev.kyralabs.pingogram.core.ui.component
 
 import android.view.WindowManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -24,5 +29,18 @@ fun NoDialogWindowDim() {
     SideEffect {
         window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window?.setDimAmount(0f)
+    }
+}
+
+/** A bounded workspace for list and form destinations above the current tab. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ActionSheet(
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    NoDialogWindowDim()
+    PingogramBottomSheet(onDismissRequest = onDismiss) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight(0.88f)) { content() }
     }
 }

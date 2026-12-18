@@ -13,7 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,6 +65,8 @@ internal fun ContactFormTopBar(
     onBack: () -> Unit,
 ) {
     TopAppBar(
+        subtitle = {},
+        titleHorizontalAlignment = Alignment.CenterHorizontally,
         title = {
             Text(
                 text = title,
@@ -75,7 +77,7 @@ internal fun ContactFormTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+            FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.contacts_back),

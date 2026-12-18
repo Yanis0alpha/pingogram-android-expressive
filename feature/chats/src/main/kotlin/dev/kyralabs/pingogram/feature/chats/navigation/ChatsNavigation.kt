@@ -2,7 +2,11 @@ package dev.kyralabs.pingogram.feature.chats.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -10,16 +14,16 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import dev.kyralabs.pingogram.core.navigation.ArchiveRoute
 import dev.kyralabs.pingogram.core.navigation.ChatsRoute
-import dev.kyralabs.pingogram.core.navigation.NewChannelDetailsRoute
-import dev.kyralabs.pingogram.core.navigation.NewChannelMembersRoute
 import dev.kyralabs.pingogram.core.navigation.NewChannelRoute
-import dev.kyralabs.pingogram.core.navigation.NewChannelTypeRoute
 import dev.kyralabs.pingogram.core.navigation.NewGroupDetailsRoute
 import dev.kyralabs.pingogram.core.navigation.NewGroupMembersRoute
 import dev.kyralabs.pingogram.core.navigation.NewGroupRoute
+import dev.kyralabs.pingogram.core.ui.component.ActionSheet
+import dev.kyralabs.pingogram.core.ui.component.SheetDialogProperties
 import dev.kyralabs.pingogram.core.ui.transition.FullBleedShape
 import dev.kyralabs.pingogram.core.ui.transition.ProvideNavAnimatedVisibilityScope
 import dev.kyralabs.pingogram.feature.chats.ui.ArchivedChatsRoute
@@ -106,12 +110,11 @@ fun NavGraphBuilder.mentionsScreen(
     onBack: () -> Unit,
     onOpenMessage: (chatId: Long, messageId: Long) -> Unit,
 ) {
-    composable<MentionsDestination> {
-        ProvideNavAnimatedVisibilityScope(this) {
+    dialog<MentionsDestination>(dialogProperties = SheetDialogProperties) {
+        ActionSheet(onBack) {
             MentionsRoute(
                 onBack = onBack,
                 onOpenMessage = onOpenMessage,
-                modifier = Modifier.headerPageTransform(HeaderPage.Mentions),
             )
         }
     }
@@ -127,13 +130,15 @@ fun NavGraphBuilder.archiveScreen(
     onOpenSettings: () -> Unit = {},
     onOpenTopic: (chatId: Long, topicId: Int) -> Unit = { chatId, _ -> onOpenChat(chatId) },
 ) {
-    composable<ArchiveRoute> {
-        ArchivedChatsRoute(
-            onBack = onBack,
-            onOpenChat = onOpenChat,
-            onOpenSettings = onOpenSettings,
-            onOpenTopic = onOpenTopic,
-        )
+    dialog<ArchiveRoute>(dialogProperties = SheetDialogProperties) {
+        ActionSheet(onBack) {
+            ArchivedChatsRoute(
+                onBack = onBack,
+                onOpenChat = onOpenChat,
+                onOpenSettings = onOpenSettings,
+                onOpenTopic = onOpenTopic,
+            )
+        }
     }
 }
 
@@ -177,8 +182,8 @@ fun NavGraphBuilder.newChatScreen(
     onNewChannel: () -> Unit,
     onAddContact: () -> Unit,
 ) {
-    composable<NewChatDestination> {
-        ProvideNavAnimatedVisibilityScope(this) {
+    dialog<NewChatDestination>(dialogProperties = SheetDialogProperties) {
+        ActionSheet(onBack) {
             NewChatRoute(
                 onBack = onBack,
                 onOpenChat = onOpenChat,
@@ -218,37 +223,21 @@ fun NavGraphBuilder.newGroupScreens(
     }
 }
 
-/**
- * Adds creating a channel (`REQUIREMENTS.md` FR-P4), the nested graph [NewChannelRoute], to the graph: the channel's
- * details ([NewChannelDetailsRoute]), which create it, then its type ([NewChannelTypeRoute]) and its first subscribers
- * ([NewChannelMembersRoute]), pushed on [navController] one above the other and sharing one [NewChannelViewModel],
- * held by the graph's entry. Back from the details leaves the flow; once the channel exists, back and the last step
- * call [onOpenChat], which is to take the flow's place.
- */
+/** Keep the creation steps inside one sheet and one view-model scope. */
 fun NavGraphBuilder.newChannelScreens(
     navController: NavController,
     onOpenChat: (chatId: Long) -> Unit,
 ) {
-    navigation<NewChannelRoute>(startDestination = NewChannelDetailsRoute) {
-        composable<NewChannelDetailsRoute> { entry ->
-            NewChannelDetailsStep(
-                viewModel = flowViewModel<NewChannelViewModel, NewChannelRoute>(navController, entry),
-                onBack = { navController.popBackStack<NewChannelRoute>(inclusive = true) },
-                onNext = { navController.navigate(NewChannelTypeRoute) { launchSingleTop = true } },
-            )
-        }
-        composable<NewChannelTypeRoute> { entry ->
-            NewChannelTypeStep(
-                viewModel = flowViewModel<NewChannelViewModel, NewChannelRoute>(navController, entry),
-                onNext = { navController.navigate(NewChannelMembersRoute) { launchSingleTop = true } },
-                onOpenChat = onOpenChat,
-            )
-        }
-        composable<NewChannelMembersRoute> { entry ->
-            NewChannelMembersStep(
-                viewModel = flowViewModel<NewChannelViewModel, NewChannelRoute>(navController, entry),
-                onOpenChat = onOpenChat,
-            )
+    dialog<NewChannelRoute>(dialogProperties = SheetDialogProperties) {
+        val model = hiltViewModel<NewChannelViewModel>()
+        var step by rememberSaveable { mutableIntStateOf(0) }
+        val close: () -> Unit = { navController.popBackStack() }
+        ActionSheet(onDismiss = { if (step == 0) close() else model.onFinish() }) {
+            when (step) {
+                0 -> NewChannelDetailsStep(model, onBack = close, onNext = { step = 1 })
+                1 -> NewChannelTypeStep(model, onNext = { step = 2 }, onOpenChat = onOpenChat)
+                else -> NewChannelMembersStep(model, onOpenChat = onOpenChat)
+            }
         }
     }
 }

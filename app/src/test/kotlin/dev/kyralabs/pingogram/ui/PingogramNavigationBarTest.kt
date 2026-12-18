@@ -79,6 +79,31 @@ class PingogramNavigationBarTest {
     }
 
     @Test
+    fun `pencil offers three independent actions and closes after each choice`() {
+        val launched = mutableListOf<Int>()
+        composeRule.setContent {
+            PingogramTheme(dynamicColor = false) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+                    BarPrimaryActions(
+                        tab = TopLevelDestination.Chats,
+                        newChatOpen = false,
+                        onNewChat = { launched.add(ChatsR.string.new_chat) },
+                        onNewContact = { launched.add(ChatsR.string.new_chat_contact) },
+                        onNewChannel = { launched.add(ChatsR.string.new_chat_channel) },
+                    )
+                }
+            }
+        }
+        val options = listOf(ChatsR.string.new_chat, ChatsR.string.new_chat_contact, ChatsR.string.new_chat_channel)
+        for (option in options) {
+            composeRule.onNode(hasContentDescription(string(ChatsR.string.new_chat))).performClick()
+            composeRule.onNode(hasText(string(option))).performClick()
+            composeRule.onNode(hasText(string(option))).assertDoesNotExist()
+        }
+        assertEquals(options, launched)
+    }
+
+    @Test
     fun `New chat is a circle as tall as the pill`() {
         setBar(selected = TopLevelDestination.Chats, newChat = { BarNewChatButton(shown = true, onClick = {}) })
 

@@ -15,8 +15,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
@@ -94,6 +94,8 @@ internal fun MentionsScreen(
 @Composable
 private fun MentionsTopBar(onBack: () -> Unit) {
     TopAppBar(
+        subtitle = {},
+        titleHorizontalAlignment = Alignment.CenterHorizontally,
         title = {
             Text(
                 text = stringResource(R.string.mentions_title),
@@ -103,7 +105,7 @@ private fun MentionsTopBar(onBack: () -> Unit) {
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+            FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.mentions_back),

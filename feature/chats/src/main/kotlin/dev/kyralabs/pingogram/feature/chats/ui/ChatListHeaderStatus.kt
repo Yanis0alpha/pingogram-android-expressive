@@ -241,8 +241,7 @@ internal fun HeaderUnansweredButton(
     if (!summary().hasUnanswered) return
     TopBarAction(
         label = stringResource(R.string.unanswered_title),
-        onClick = opensHeaderPage(HeaderPage.Unanswered, onClick),
-        modifier = Modifier.headerButtonTransform(HeaderPage.Unanswered),
+        onClick = onClick,
     ) {
         Icon(painterResource(UiR.drawable.ic_reply), contentDescription = null)
     }
@@ -268,8 +267,7 @@ internal fun HeaderMentionsButton(
     Box {
         TopBarAction(
             label = label,
-            onClick = opensHeaderPage(HeaderPage.Mentions, onClick),
-            modifier = Modifier.headerButtonTransform(HeaderPage.Mentions),
+            onClick = onClick,
             description = {
                 val count = summary().mentionChats
                 if (count > 0) {

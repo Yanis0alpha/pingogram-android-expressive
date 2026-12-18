@@ -290,6 +290,8 @@ internal fun ArchiveTopBar(
     onOpenSettings: () -> Unit = {},
 ) {
     TopAppBar(
+        subtitle = {},
+        titleHorizontalAlignment = Alignment.CenterHorizontally,
         title = {
             SelectionTitle(
                 title = stringResource(R.string.chat_list_archived_chats),
@@ -301,7 +303,7 @@ internal fun ArchiveTopBar(
             if (selectedCount != null) {
                 ClearSelectionButton(onClearSelection)
             } else {
-                IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         painter = painterResource(UiR.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.chat_list_archive_back),

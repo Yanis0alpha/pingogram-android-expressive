@@ -13,8 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -27,6 +28,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,14 +37,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
-import dev.kyralabs.pingogram.core.ui.transition.FullBleedShape
-import dev.kyralabs.pingogram.core.ui.transition.containerTransform
 import dev.kyralabs.pingogram.feature.chats.R
 import dev.kyralabs.pingogram.feature.chats.ui.preview.NewChatPreviewStates
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -66,14 +67,7 @@ internal fun NewChatScreen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
-        modifier =
-            modifier.containerTransform(
-                NewChatTransformKey,
-                shape = FullBleedShape,
-                counterpartShape = MaterialTheme.shapes.large,
-                // Laid out once and scaled as it grows: measuring the list anew in every frame made it stutter.
-                fixedLayout = true,
-            ),
+        modifier = modifier,
         // The sheet paints the top bar's container around itself (ContentSheet), so nothing lies under it; the content
         // keeps the color it had on that container.
         containerColor = Color.Transparent,
@@ -90,6 +84,8 @@ internal fun NewChatScreen(
 @Composable
 private fun NewChatTopBar(onBack: () -> Unit) {
     TopAppBar(
+        subtitle = {},
+        titleHorizontalAlignment = Alignment.CenterHorizontally,
         title = {
             Text(
                 text = stringResource(R.string.new_chat),
@@ -99,7 +95,7 @@ private fun NewChatTopBar(onBack: () -> Unit) {
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+            FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     painter = painterResource(UiR.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.new_chat_back),
@@ -190,10 +186,13 @@ private fun NewChatActionRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val top = if (action == NewChatAction.entries.first()) 24.dp else 6.dp
+    val bottom = if (action == NewChatAction.entries.last()) 24.dp else 6.dp
     val colors = ListItemDefaults.colors()
     ListItem(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 1.dp)
+            .clip(RoundedCornerShape(top, top, bottom, bottom)),
         leadingContent = {
             Box(
                 modifier =
@@ -209,7 +208,7 @@ private fun NewChatActionRow(
                 )
             }
         },
-        colors = colors.copy(containerColor = Color.Transparent, contentColor = colors.contentColor),
+        colors = colors.copy(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = colors.contentColor),
         content = { Text(stringResource(action.label)) },
     )
 }

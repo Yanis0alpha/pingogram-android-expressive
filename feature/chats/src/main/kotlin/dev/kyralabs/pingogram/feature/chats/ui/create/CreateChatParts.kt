@@ -32,7 +32,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
@@ -124,6 +124,8 @@ private fun CreateChatTopBar(
     onBack: (() -> Unit)?,
 ) {
     TopAppBar(
+        subtitle = {},
+        titleHorizontalAlignment = Alignment.CenterHorizontally,
         title = {
             Text(
                 text = title,
@@ -134,7 +136,7 @@ private fun CreateChatTopBar(
         },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                FilledTonalIconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         painter = painterResource(UiR.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.new_chat_back),

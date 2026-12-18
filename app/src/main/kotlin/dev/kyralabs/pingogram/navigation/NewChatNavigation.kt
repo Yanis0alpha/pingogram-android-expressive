@@ -4,7 +4,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.NewChannelRoute
-import dev.kyralabs.pingogram.core.navigation.NewChatRoute
 import dev.kyralabs.pingogram.core.navigation.NewGroupRoute
 import dev.kyralabs.pingogram.feature.chats.navigation.newChannelScreens
 import dev.kyralabs.pingogram.feature.chats.navigation.newChatScreen
@@ -17,25 +16,23 @@ import dev.kyralabs.pingogram.feature.contacts.navigation.navigateToNewContact
  * in place of the New chat screen and the flow that created it.
  */
 internal fun NavGraphBuilder.newChatScreens(navController: NavHostController) {
-    val openChatInPlaceOfNewChat = { chatId: Long ->
-        // The pencil can start channel creation without going through the chat picker.
-        val fromPicker = runCatching { navController.getBackStackEntry<NewChatRoute>() }.isSuccess
-        navController.navigate(ChatRoute(chatId)) {
-            if (fromPicker) {
-                popUpTo<NewChatRoute> { inclusive = true }
-            } else {
-                popUpTo<NewChannelRoute> { inclusive = true }
-            }
-            launchSingleTop = true
-        }
+    // Navigation dismisses floating destinations when a conversation opens. Only the
+    // full-screen group flow needs an explicit pop after leaving the picker sheet.
+    val openChat: (Long) -> Unit = { id ->
+        navController.navigate(ChatRoute(id)) { launchSingleTop = true }
     }
     newChatScreen(
         onBack = { navController.popBackStack() },
-        onOpenChat = openChatInPlaceOfNewChat,
+        onOpenChat = openChat,
         onNewGroup = { navController.navigate(NewGroupRoute) { launchSingleTop = true } },
         onNewChannel = { navController.navigate(NewChannelRoute) { launchSingleTop = true } },
         onAddContact = { navController.navigateToNewContact() },
     )
-    newGroupScreens(navController, onOpenChat = openChatInPlaceOfNewChat)
-    newChannelScreens(navController, onOpenChat = openChatInPlaceOfNewChat)
+    newGroupScreens(navController, onOpenChat = { id ->
+        navController.navigate(ChatRoute(id)) {
+            popUpTo<NewGroupRoute> { inclusive = true }
+            launchSingleTop = true
+        }
+    })
+    newChannelScreens(navController, onOpenChat = openChat)
 }
