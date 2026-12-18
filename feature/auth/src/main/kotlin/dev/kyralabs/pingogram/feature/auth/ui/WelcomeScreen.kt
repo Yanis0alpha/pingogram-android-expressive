@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,7 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -110,9 +111,9 @@ fun WelcomeScreen(
     }
     val shape = rememberMorphShape(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, index % 2 == 1)
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
-        val diameter = maxHeight * 0.768f
-        val centerX = minOf(maxWidth * 0.44f, diameter * 0.47f)
-        val centerY = maxHeight * 0.56f
+        val diameter = minOf(maxHeight * 0.768f, maxWidth * 1.32f)
+        val centerX = minOf(maxWidth * 0.28f, diameter * 0.34f)
+        val centerY = maxHeight - diameter * 0.36f
         Box(
             Modifier.align(AbsoluteAlignment.TopLeft)
                 .absoluteOffset(x = centerX - diameter / 2, y = centerY - diameter / 2)
@@ -120,10 +121,11 @@ fun WelcomeScreen(
                 .size(diameter)
                 .background(MaterialTheme.colorScheme.tertiaryContainer, shape),
         )
-        val textWidth = minOf(centerX * 1.84f, diameter * 0.68f)
+        val textWidth = minOf(maxWidth * 0.76f, diameter * 0.65f)
+        val textY = minOf(centerY - diameter * 0.08f, maxHeight - 164.dp).coerceAtLeast(maxHeight * 0.45f)
         Column(
             modifier = Modifier.align(AbsoluteAlignment.CenterLeft)
-                .absoluteOffset(x = centerX - textWidth / 2, y = centerY - maxHeight / 2)
+                .absoluteOffset(x = 16.dp, y = textY - maxHeight / 2)
                 .width(textWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,29 +179,46 @@ private fun WelcomeControls(
     modifier: Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
+    val moreInteractions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
+    val morePressed by moreInteractions.collectIsPressedAsState()
     val expansion by animateFloatAsState(
-        targetValue = if (pressed && animate) 1f else 0f,
+        targetValue = when {
+            !animate -> 0f
+            pressed -> 1f
+            morePressed -> -1f
+            else -> 0f
+        },
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "StartExpansion",
     )
     BoxWithConstraints(modifier) {
         val available = (maxWidth - 84.dp).coerceAtLeast(0.dp)
         val base = minOf(available * 0.84f, 240.dp)
-        val growth = minOf(48.dp, available - base + 20.dp) * expansion.coerceIn(0f, 1f)
-        val moreSize = 72.dp - growth * 0.45f
-        FilledTonalIconButton(
+        val progress = expansion.coerceIn(-1f, 1f)
+        val growth = if (progress >= 0f) {
+            minOf(48.dp, available - base + 20.dp) * progress
+        } else {
+            (base - 120.dp).coerceIn(0.dp, 40.dp) * progress
+        }
+        val moreWidth = 72.dp - growth * (if (progress >= 0f) 0.45f else 1f)
+        Surface(
             onClick = onMore,
-            modifier = Modifier.align(AbsoluteAlignment.CenterLeft).size(moreSize),
+            interactionSource = moreInteractions,
+            modifier = Modifier.align(AbsoluteAlignment.CenterLeft).width(moreWidth).height(72.dp),
             shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
-            Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
+            Box(contentAlignment = Alignment.Center) {
+                Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
+            }
         }
         Button(
             onClick = onStart,
             interactionSource = interactions,
-            modifier = Modifier.absolutePadding(left = moreSize + 12.dp)
-                .width(base + growth).heightIn(min = 80.dp).align(AbsoluteAlignment.CenterLeft),
+            modifier = Modifier.absolutePadding(left = moreWidth + 12.dp)
+                .width(base + growth).height(80.dp).align(AbsoluteAlignment.CenterLeft),
             shapes = ButtonDefaults.shapesFor(80.dp),
         ) {
             Text(
