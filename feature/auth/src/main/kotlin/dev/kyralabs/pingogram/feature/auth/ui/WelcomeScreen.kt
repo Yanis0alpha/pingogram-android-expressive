@@ -3,26 +3,43 @@ package dev.kyralabs.pingogram.feature.auth.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -37,24 +54,24 @@ import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.rememberMorphShape
 import dev.kyralabs.pingogram.core.ui.theme.sizes
-import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import dev.kyralabs.pingogram.feature.auth.R
 import dev.kyralabs.pingogram.feature.auth.ui.components.AppLanguageButton
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPaneLayout
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthPrimaryButton
-import dev.kyralabs.pingogram.feature.auth.ui.components.AuthTextButton
 import dev.kyralabs.pingogram.feature.auth.ui.components.isAppLanguageListAvailable
-import dev.kyralabs.pingogram.feature.auth.ui.components.isCompactWidthWindow
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthPreviewData
 import dev.kyralabs.pingogram.feature.auth.ui.preview.AuthScreenPreview
 import kotlinx.coroutines.delay
+import dev.kyralabs.pingogram.core.ui.R as UiR
 
 private val greetings = listOf("Hello", "Bonjour", "Azul", "مرحبا", "Hola", "Ciao", "Hallo", "こんにちは")
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun WelcomeGreeting(onHold: () -> Unit) {
+fun WelcomeScreen(
+    onEvent: (AuthEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showLinks by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0].language
     val first = when (locale) {
         "fr" -> 1
@@ -79,54 +96,66 @@ private fun WelcomeGreeting(onHold: () -> Unit) {
         }
     }
     val shape = rememberMorphShape(MaterialShapes.Cookie9Sided, MaterialShapes.Flower, index % 2 == 1)
-    Box(
-        modifier = Modifier.size(172.dp).background(MaterialTheme.colorScheme.secondaryContainer, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.widthIn(max = 132.dp)) { WelcomeHero(onHold = onHold) }
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
+        val diameter = maxHeight * 0.64f
+        Box(
+            Modifier.align(AbsoluteAlignment.BottomLeft)
+                .absoluteOffset(x = -diameter * 0.24f, y = diameter * 0.18f)
+                .requiredSize(diameter)
+                .background(MaterialTheme.colorScheme.tertiaryContainer, shape),
+        )
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            ) {
+                Box(Modifier.widthIn(max = 120.dp)) {
+                    WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
+                }
+                Greeting(greetings[index])
+                Wordmark()
+                if (isAppLanguageListAvailable) {
+                    AppLanguageButton(onClick = { onEvent(AuthEvent.OpenAppLanguages) })
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilledTonalIconButton(onClick = { showLinks = true }, modifier = Modifier.size(64.dp)) {
+                    Icon(painterResource(UiR.drawable.ic_more_vert), stringResource(R.string.auth_legal_links))
+                }
+                Button(
+                    onClick = { onEvent(AuthEvent.StartMessaging) },
+                    modifier = Modifier.weight(1f, fill = false).widthIn(min = 164.dp).heightIn(min = 64.dp),
+                    shapes = ButtonDefaults.shapesFor(64.dp),
+                ) {
+                    Text(stringResource(R.string.auth_start_messaging), style = MaterialTheme.typography.titleMedium)
+                    Icon(painterResource(R.drawable.ic_arrow_forward), null, Modifier.padding(start = 12.dp))
+                }
+            }
+        }
     }
+    if (showLinks) LegalLinks(onEvent, onDismiss = { showLinks = false })
+}
+
+@Composable
+private fun Greeting(greetingText: String) {
     // Keep the accessible heading stable while the decorative greetings rotate.
     Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-        StateCrossfade(greetings[index], label = "WelcomeGreeting") { greeting ->
+        StateCrossfade(greetingText, label = "WelcomeGreeting") { greeting ->
             Text(
                 greeting,
-                style = MaterialTheme.typography.displayMedium,
+                style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-@Composable
-fun WelcomeScreen(
-    onEvent: (AuthEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AuthPaneLayout(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        centerVertically = true,
-        header = {
-            WelcomeGreeting(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
-            Wordmark()
-        },
-        actions = { WelcomeActions(onEvent = onEvent) },
-    ) {
-        Text(
-            text = stringResource(R.string.auth_welcome_tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = stringResource(R.string.auth_welcome_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -154,51 +183,32 @@ private fun Wordmark() {
     )
 }
 
-/**
- * "Start messaging", the hero moment's medium button (`docs/DESIGN_SYSTEM.md` §6): as wide as the column on compact
- * windows, as wide as its label on wider ones. Then Telegram's terms of service and privacy policy, which continuing
- * accepts, and Pingogram's own privacy policy, each a button of its own.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ColumnScope.WelcomeActions(onEvent: (AuthEvent) -> Unit) {
-    if (isAppLanguageListAvailable) {
-        AppLanguageButton(
-            onClick = { onEvent(AuthEvent.OpenAppLanguages) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        )
-    }
-    AuthPrimaryButton(
-        text = stringResource(R.string.auth_start_messaging),
-        onClick = { onEvent(AuthEvent.StartMessaging) },
-        enabled = true,
-        inProgress = false,
-        modifier = if (isCompactWidthWindow()) Modifier.fillMaxWidth() else Modifier,
-        hero = true,
-        trailingIcon = R.drawable.ic_arrow_forward,
-    )
-    Text(
-        text = stringResource(R.string.auth_welcome_agreement),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.CenterHorizontally),
-    ) {
-        AuthTextButton(
-            text = stringResource(R.string.auth_terms_of_service),
-            onClick = { onEvent(AuthEvent.OpenTermsOfService) },
-        )
-        AuthTextButton(
-            text = stringResource(R.string.auth_privacy_policy),
-            onClick = { onEvent(AuthEvent.OpenTelegramPrivacyPolicy) },
-        )
-        AuthTextButton(
-            text = stringResource(R.string.auth_pingogram_privacy_policy),
-            onClick = { onEvent(AuthEvent.OpenPingogramPrivacyPolicy) },
-        )
+private fun LegalLinks(onEvent: (AuthEvent) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.auth_legal_links), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.auth_welcome_disclaimer), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.auth_welcome_agreement), style = MaterialTheme.typography.bodyMedium)
+            val links = listOf(
+                R.string.auth_terms_of_service to AuthEvent.OpenTermsOfService,
+                R.string.auth_privacy_policy to AuthEvent.OpenTelegramPrivacyPolicy,
+                R.string.auth_pingogram_privacy_policy to AuthEvent.OpenPingogramPrivacyPolicy,
+            )
+            for ((label, event) in links) {
+                FilledTonalButton(
+                    onClick = { onEvent(event) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Text(stringResource(label))
+                }
+            }
+        }
     }
 }
 

@@ -25,7 +25,8 @@
     <string name="auth_welcome_disclaimer">An unofficial client, not made by Telegram.</string>
     <!-- Welcome's language button for screen readers; %1$s is the language the app shows, e.g. "English". -->
     <string name="auth_app_language">App language: %1$s</string>
-    <string name="auth_start_messaging">Start messaging</string>
+    <string name="auth_start_messaging">Start</string>
+    <string name="auth_legal_links">Terms and privacy</string>
     <string name="auth_welcome_agreement">By continuing, you agree to Telegram\'s Terms of Service and Privacy Policy.</string>
 
     <!-- Phone number (FR-A2). "Calling code", the "+44" part, never "country code": some places are regions. -->
