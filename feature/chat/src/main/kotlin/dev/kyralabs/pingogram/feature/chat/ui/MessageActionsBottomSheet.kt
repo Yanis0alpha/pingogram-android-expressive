@@ -7,9 +7,11 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +25,15 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,17 +41,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.FoundEvent
+import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.spacing
+import dev.kyralabs.pingogram.core.ui.theme.themeColorScheme
 import dev.kyralabs.pingogram.feature.chat.R
 import dev.kyralabs.pingogram.feature.chat.ui.preview.ChatPreviewData
 import kotlinx.collections.immutable.toImmutableList
@@ -140,8 +148,16 @@ private fun ActionsContent(
                 .padding(bottom = MaterialTheme.spacing.large),
     ) {
         if (sheet.reactions.isNotEmpty() || sheet.picker != null) QuickReactions(sheet, choose, onExpand)
-        sheet.actions.forEach { action ->
-            ActionItem(action, action.label, onClick = { choose(action.eventFor(sheet)) })
+        val groups = remember(sheet.actions) { actionGroups(sheet.actions) }
+        groups.forEachIndexed { groupIndex, group ->
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp).padding(top = if (groupIndex == 0) 4.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                group.forEachIndexed { index, action ->
+                    ActionItem(action, index, group.size) { choose(action.eventFor(sheet)) }
+                }
+            }
         }
     }
 }
@@ -206,28 +222,49 @@ internal fun MoreReactionsButton(onClick: () -> Unit) {
     }
 }
 
-/** One action: its icon and label in a clickable list item on the sheet's color; reporting and deleting in `error`. */
+/** Randomize the badge once per action, not on every recomposition. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ActionItem(
     action: MessageAction,
-    @StringRes labelRes: Int,
+    index: Int,
+    count: Int,
     onClick: () -> Unit,
 ) {
-    val label = stringResource(labelRes)
-    val destructive = action.isDestructive
-    val scheme = MaterialTheme.colorScheme
-    ListItem(
-        onClick = onClick,
-        leadingContent = { Icon(painterResource(action.icon), contentDescription = null) },
-        colors =
-            ListItemDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = if (destructive) scheme.error else scheme.onSurface,
-                leadingContentColor = if (destructive) scheme.error else scheme.onSurfaceVariant,
-            ),
-    ) {
-        Text(label)
+    val shape = remember(action) {
+        listOf(
+            MaterialShapes.Cookie9Sided, MaterialShapes.Flower, MaterialShapes.Puffy,
+            MaterialShapes.Clover4Leaf, MaterialShapes.Cookie4Sided, MaterialShapes.Cookie12Sided,
+        ).random().toShape()
     }
+    val palette = when (action) {
+        MessageAction.Delete, MessageAction.Report -> ThemePalette.Red
+        MessageAction.Reply, MessageAction.Resend -> ThemePalette.Green
+        MessageAction.Copy, MessageAction.Select -> ThemePalette.Monochrome
+        MessageAction.Forward -> ThemePalette.Blue
+        MessageAction.Translate, MessageAction.ShowOriginal -> ThemePalette.Purple
+        MessageAction.Edit -> ThemePalette.Orange
+        else -> ThemePalette.Teal
+    }
+    val scheme = MaterialTheme.colorScheme
+    val badge = themeColorScheme(palette, dark = scheme.surface.luminance() < 0.5f, contrast = Contrast.High)
+    val colors = ListItemDefaults.segmentedColors()
+    SegmentedListItem(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag("message_action_${action.name}"),
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        colors = if (action.isDestructive) {
+            colors.copy(containerColor = scheme.errorContainer, contentColor = scheme.onErrorContainer)
+        } else {
+            colors.copy(containerColor = scheme.surfaceContainerHigh, contentColor = scheme.onSurface)
+        },
+        leadingContent = {
+            Box(Modifier.size(48.dp).background(badge.primary, shape), contentAlignment = Alignment.Center) {
+                Icon(painterResource(action.icon), contentDescription = null, tint = badge.onPrimary)
+            }
+        },
+        content = { Text(stringResource(action.label), style = MaterialTheme.typography.titleMedium) },
+    )
 }
 
 /** Reporting and deleting, which menus show in `error`. */
