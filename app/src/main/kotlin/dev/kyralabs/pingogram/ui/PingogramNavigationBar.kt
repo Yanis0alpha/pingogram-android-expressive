@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -307,12 +308,22 @@ private fun NavigationTab(
                 .revealHorizontally { indicatorWidth.value.coerceIn(0f, 1f) }
                 .width(spacing.large - spacing.medium)
         Spacer(extraRoom)
-        val painter = painterResource(if (selected) destination.selectedIcon else destination.unselectedIcon)
-        Icon(
-            painter = remember(painter, contentColor) { TintedPainter(painter, contentColor) },
-            contentDescription = if (selected) null else label,
-            tint = Color.Unspecified,
-        )
+        Box {
+            val outline = painterResource(destination.unselectedIcon)
+            val filled = painterResource(destination.selectedIcon)
+            Icon(
+                painter = remember(outline, contentColor) { TintedPainter(outline, contentColor) },
+                contentDescription = if (selected) null else label,
+                modifier = Modifier.graphicsLayer { alpha = 1f - indicatorAlpha.value },
+                tint = Color.Unspecified,
+            )
+            Icon(
+                painter = remember(filled, contentColor) { TintedPainter(filled, contentColor) },
+                contentDescription = null,
+                modifier = Modifier.graphicsLayer { alpha = indicatorAlpha.value },
+                tint = Color.Unspecified,
+            )
+        }
         // Reveal the name with the indicator; never announce both the label and the icon.
         Text(
             text = label,
