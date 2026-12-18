@@ -1198,7 +1198,13 @@ class ChatViewModel internal constructor(
             is BotButtonEvent -> botButtons.onEvent(event)
             is ChatSearchEvent -> search.onEvent(event)
             is BotKeyboardEvent -> botKeyboard.onEvent(event)
-            is TranslationEvent -> translation.onEvent(event)
+            is TranslationEvent -> {
+                // Remove the lifted copy before the original bubble changes text and size.
+                if (event is TranslationEvent.Translate || event is TranslationEvent.ShowOriginal) {
+                    messageActions.dismiss()
+                }
+                translation.onEvent(event)
+            }
             is SummaryEvent -> summaries.onEvent(event)
             is TranscriptionEvent -> transcripts?.onEvent(event)
             is ReplyEvent -> event.dispatch(messageActions, mediaReplacement, replyElsewhere)
