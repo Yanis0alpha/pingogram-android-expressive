@@ -22,6 +22,8 @@ import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
+import dev.kyralabs.pingogram.core.domain.model.PaletteStyle
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -129,6 +131,18 @@ class DataStoreAppearanceRepositoryTest {
 
             assertEquals(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal), restarted)
         }
+
+    @Test
+    fun `a custom color survives restart until replaced by a preset`() = runTest {
+        val scope = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))
+        val manual = ManualColor(0xFF009B73.toInt(), PaletteStyle.Tonal)
+        repository(dataStore(scope)).setPalette(ThemePalette.Jade, manual)
+        scope.coroutineContext[Job]?.cancelAndJoin()
+        val restarted = repository()
+        assertEquals(manual, restarted.appearance.first().manualColor)
+        restarted.setPalette(ThemePalette.Iris)
+        assertEquals(null, restarted.appearance.first().manualColor)
+    }
 
     @Test
     fun `turning the wallpaper's colors back on keeps the color theme`() =

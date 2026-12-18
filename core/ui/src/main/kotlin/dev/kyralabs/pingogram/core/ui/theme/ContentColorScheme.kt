@@ -5,6 +5,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import dev.kyralabs.pingogram.core.domain.model.Contrast
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
+import dev.kyralabs.pingogram.core.domain.model.PaletteStyle
 import dev.kyralabs.pingogram.core.ui.theme.mcu.ContentScheme
 import dev.kyralabs.pingogram.core.ui.theme.mcu.DynamicColor
 import dev.kyralabs.pingogram.core.ui.theme.mcu.Hct
@@ -26,6 +28,16 @@ fun contentColorScheme(
     contrast: Contrast,
 ): ColorScheme {
     val scheme = ContentScheme(Hct.fromInt(seed.toArgb()), dark, contrast.level, fidelity = false)
+    return materialRoles(scheme)
+}
+
+fun manualColorScheme(color: ManualColor, dark: Boolean, contrast: Contrast): ColorScheme =
+    materialRoles(ContentScheme(
+        Hct.fromInt(color.seed), dark, contrast.level.coerceAtLeast(0.3),
+        fidelity = color.style == PaletteStyle.Fidelity, style = color.style,
+    ))
+
+private fun materialRoles(scheme: ContentScheme): ColorScheme {
     val role: (DynamicColor) -> Color = { Color(it.getArgb(scheme)) }
     return lightColorScheme(
         primary = role(Accent.primary),

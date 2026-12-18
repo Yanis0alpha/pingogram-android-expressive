@@ -22,6 +22,7 @@ import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.domain.repository.AppearanceRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatAppearanceRepository
@@ -64,9 +65,16 @@ class DataStoreAppearanceRepository
                 it[DYNAMIC_COLOR] = source == ColorSource.PhoneWallpaper
             }
 
-        override suspend fun setPalette(palette: ThemePalette) =
+        override suspend fun setPalette(palette: ThemePalette, manual: ManualColor?) =
             dataStore.saveAppearance {
                 it[PALETTE] = palette.name
+                if (manual == null) {
+                    it.remove(MANUAL_SEED)
+                    it.remove(MANUAL_STYLE)
+                } else {
+                    it[MANUAL_SEED] = manual.seed
+                    it[MANUAL_STYLE] = manual.style.name
+                }
                 it[COLOR_SOURCE] = ColorSource.Basic.name
                 it[DYNAMIC_COLOR] = false
             }
@@ -97,6 +105,10 @@ private fun Preferences.toAppearanceSettings(): AppearanceSettings {
             enumOrNull<ColorSource>(this[COLOR_SOURCE])
                 ?: this[DYNAMIC_COLOR]?.let { if (it) ColorSource.PhoneWallpaper else ColorSource.Basic }
                 ?: defaults.colorSource,
+        manualColor = this[MANUAL_SEED]?.let { seed ->
+            ManualColor(seed, enumOrNull<dev.kyralabs.pingogram.core.domain.model.PaletteStyle>(this[MANUAL_STYLE])
+                ?: dev.kyralabs.pingogram.core.domain.model.PaletteStyle.Vibrant)
+        },
         palette = enumOrNull<ThemePalette>(this[PALETTE]) ?: defaults.palette,
         contrast = enumOrNull<Contrast>(this[CONTRAST]) ?: defaults.contrast,
         amoled = this[AMOLED] ?: defaults.amoled,
@@ -139,6 +151,8 @@ private val DYNAMIC_COLOR = booleanPreferencesKey("appearance.dynamic_color")
 private val COLOR_SOURCE = stringPreferencesKey("appearance.color_source")
 internal val LIGHT_SEED = intPreferencesKey("appearance.chat_wallpaper_seeds.light")
 internal val DARK_SEED = intPreferencesKey("appearance.chat_wallpaper_seeds.dark")
+private val MANUAL_SEED = intPreferencesKey("appearance.manual.seed")
+private val MANUAL_STYLE = stringPreferencesKey("appearance.manual.style")
 private val PALETTE = stringPreferencesKey("appearance.palette")
 private val CONTRAST = stringPreferencesKey("appearance.contrast")
 private val AMOLED = booleanPreferencesKey("appearance.amoled")

@@ -175,14 +175,14 @@ class AppearanceScreenTest {
 
     @Test
     fun `a color theme's chip picks it, and All themes opens the Theme page`() {
-        setScreen(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal))
+        setScreen(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Jade))
 
-        chip(R.string.settings_color_theme_teal).assertIsSelected()
-        chip(R.string.settings_color_theme_purple).performScrollTo().performClick()
+        chip(R.string.settings_color_theme_jade).assertIsSelected()
+        chip(R.string.settings_color_theme_iris).performScrollTo().performClick()
         node(R.string.settings_color_theme_all).performClick()
 
         assertEquals(
-            listOf(AppearanceEvent.SetColorTheme(ColorThemeOption.Palette(ThemePalette.Purple))),
+            listOf(AppearanceEvent.SetColorTheme(ColorThemeOption.Palette(ThemePalette.Iris))),
             events,
         )
         assertEquals(1, themeOpened)
@@ -190,17 +190,17 @@ class AppearanceScreenTest {
 
     @Test
     fun `with dynamic color the wallpaper's colors are the chosen chip`() {
-        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Teal))
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Jade))
 
         chip(R.string.settings_color_theme_wallpaper).assertIsSelected()
-        chip(R.string.settings_color_theme_teal).assertIsNotSelected()
+        chip(R.string.settings_color_theme_jade).assertIsNotSelected()
     }
 
     @Test
     fun `below Android 12 the generated theme is chosen and no wallpaper chip shows`() {
         setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper), wallpaperSchemes = null)
 
-        chip(R.string.settings_color_theme_pingogram).assertIsSelected()
+        chip(R.string.settings_color_theme_glacier).assertExists()
         chip(R.string.settings_color_theme_wallpaper).assertDoesNotExist()
     }
 

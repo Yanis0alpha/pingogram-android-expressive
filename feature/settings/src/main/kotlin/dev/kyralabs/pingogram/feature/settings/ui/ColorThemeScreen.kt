@@ -179,16 +179,13 @@ private fun ColorThemeContent(
     }
     SettingsGroup(title = stringResource(R.string.settings_color_theme_section_basic)) {
         item { shapes ->
-            ChipGrid(shapes) {
-                ThemePalettes.forEach { palette ->
-                    val option = ColorThemeOption.Palette(palette)
-                    ThemeChip(
-                        scheme = themeColorScheme(palette, dark, Contrast.Standard),
-                        name = option.name(),
-                        selected = selected == option,
-                        onClick = { onSelect(option) },
-                    )
-                }
+            SettingsSegment(shapes) {
+                ManualPalette(
+                    current = settings.manualColor,
+                    dark = dark,
+                    contrast = dev.kyralabs.pingogram.core.ui.theme.systemContrastOrNull() ?: settings.contrast,
+                    onSelect = onSelect,
+                )
             }
         }
     }

@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.onFailure
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ColorSource
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.domain.repository.AppearanceRepository
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +33,7 @@ sealed interface ColorThemeOption {
     /** One of the generated themes. */
     data class Palette(
         val palette: ThemePalette,
+        val manual: ManualColor? = null,
     ) : ColorThemeOption
 }
 
@@ -44,7 +46,7 @@ internal fun AppearanceSettings.colorTheme(wallpaperAvailable: Boolean): ColorTh
     when {
         colorSource == ColorSource.ChatWallpaper -> ColorThemeOption.ChatWallpaper
         dynamicColor && wallpaperAvailable -> ColorThemeOption.Wallpaper
-        else -> ColorThemeOption.Palette(palette)
+        else -> ColorThemeOption.Palette(palette, manualColor)
     }
 
 /** What the Theme page shows: nothing until the settings are read, then the settings. */
@@ -95,7 +97,7 @@ class ColorThemeViewModel
                     when (option) {
                         ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
                         ColorThemeOption.ChatWallpaper -> appearanceRepository.setColorSource(ColorSource.ChatWallpaper)
-                        is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
+                        is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette, option.manual)
                     }
                 saved.onFailure { effectChannel.trySend(ColorThemeEffect.ShowError(it)) }
             }

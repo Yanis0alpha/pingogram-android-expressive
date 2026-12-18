@@ -1,0 +1,11 @@
+<resources>
+    <string name="palette_custom">Personnalisée</string>
+    <string name="palette_brightness">Luminosité</string>
+    <string name="settings_color_theme_section_basic">Couleurs personnalisées</string>
+    <string name="settings_color_theme_green">Verts</string>
+    <string name="settings_color_theme_blue">Bleus</string>
+    <string name="settings_color_theme_purple">Violets et roses</string>
+    <string name="settings_color_theme_red">Rouges et tons chauds</string>
+    <string name="settings_color_theme_monochrome">Neutres</string>
+    <string name="settings_chat_wallpaper_apply">Appliquer</string>
+</resources>

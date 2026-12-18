@@ -2060,4 +2060,6 @@
     <string name="backup_restored_other_account">Restored. Another account\'s data stays in the backup.</string>
     <string name="backup_restore_newer">This backup is from a newer Pingogram. Update the app to restore it.</string>
     <string name="backup_restore_not_backup">This file isn\'t a Pingogram backup, or it\'s damaged.</string>
+    <string name="palette_custom">Custom</string>
+    <string name="palette_brightness">Brightness</string>
 </resources>

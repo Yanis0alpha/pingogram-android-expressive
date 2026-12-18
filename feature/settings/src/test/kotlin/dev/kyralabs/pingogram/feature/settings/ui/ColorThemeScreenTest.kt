@@ -15,7 +15,9 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
 import androidx.compose.ui.test.performScrollTo
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ColorSource
@@ -91,23 +93,14 @@ class ColorThemeScreenTest {
     )
 
     @Test
-    fun `every theme is a named radio button, the one in use selected`() {
+    fun `a shade is previewed until apply and legacy chips are absent`() {
         setScreen(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal))
-
-        chip(R.string.settings_color_theme_teal).assertIsSelected()
+        chip(R.string.settings_color_theme_teal).assertDoesNotExist()
         chip(R.string.settings_color_theme_wallpaper).assertIsNotSelected()
-        chip(R.string.settings_color_theme_pingogram).assertIsNotSelected()
-        for (name in THEME_NAMES) chip(name).assertExists()
-    }
-
-    @Test
-    fun `picking a theme sends it with a tick`() {
-        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper))
-
-        chip(R.string.settings_color_theme_monochrome).performScrollTo().performClick()
-
-        assertEquals(listOf(ColorThemeOption.Palette(ThemePalette.Monochrome)), picks)
-        assertEquals(listOf(HapticFeedbackType.SegmentTick), performedHaptics)
+        composeRule.onNodeWithText(string(R.string.settings_color_theme_green)).performScrollTo().performClick()
+        assertEquals(emptyList<ColorThemeOption>(), picks)
+        composeRule.onNodeWithText(string(R.string.settings_chat_wallpaper_apply)).performScrollTo().performClick()
+        assertEquals(listOf(ColorThemeOption.Palette(ThemePalette.Glacier, ManualColor(0xFF00C896.toInt()))), picks)
     }
 
     @Test
@@ -116,7 +109,7 @@ class ColorThemeScreenTest {
 
         chip(R.string.settings_color_theme_wallpaper).assertIsSelected().performClick()
 
-        chip(R.string.settings_color_theme_red).assertIsNotSelected()
+
         assertEquals(listOf(ColorThemeOption.Wallpaper), picks)
     }
 
@@ -127,25 +120,6 @@ class ColorThemeScreenTest {
         composeRule
             .onAllNodesWithContentDescription(string(R.string.settings_color_theme_wallpaper))
             .assertCountEquals(0)
-        chip(R.string.settings_color_theme_pingogram).assertIsSelected()
-    }
-
-    private companion object {
-        val THEME_NAMES =
-            listOf(
-                R.string.settings_color_theme_pingogram,
-                R.string.settings_color_theme_blue,
-                R.string.settings_color_theme_teal,
-                R.string.settings_color_theme_green,
-                R.string.settings_color_theme_lime,
-                R.string.settings_color_theme_yellow,
-                R.string.settings_color_theme_orange,
-                R.string.settings_color_theme_red,
-                R.string.settings_color_theme_pink,
-                R.string.settings_color_theme_purple,
-                R.string.settings_color_theme_indigo,
-                R.string.settings_color_theme_brown,
-                R.string.settings_color_theme_monochrome,
-            )
+        composeRule.onNodeWithText(string(R.string.palette_custom)).assertExists()
     }
 }

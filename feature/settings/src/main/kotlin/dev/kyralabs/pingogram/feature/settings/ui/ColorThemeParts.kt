@@ -257,7 +257,7 @@ internal fun ColorThemeOption.name(): String =
     when (this) {
         ColorThemeOption.Wallpaper -> stringResource(R.string.settings_color_theme_wallpaper)
         ColorThemeOption.ChatWallpaper -> stringResource(R.string.settings_color_theme_chat_wallpaper)
-        is ColorThemeOption.Palette -> stringResource(palette.nameRes())
+        is ColorThemeOption.Palette -> manual?.caption() ?: stringResource(palette.nameRes())
     }
 
 private fun ThemePalette.nameRes(): Int =
@@ -285,11 +285,7 @@ private fun ThemePalette.nameRes(): Int =
     }
 
 /** Every generated theme, in the order the page shows them: the brand's first. */
-internal val ThemePalettes = ThemePalette.entries.sortedBy {
-    when (it) {
-        ThemePalette.Pingogram -> 0
-        ThemePalette.Glacier, ThemePalette.Lagoon, ThemePalette.Iris, ThemePalette.Orchid,
-        ThemePalette.Ruby, ThemePalette.Jade, ThemePalette.Monochrome -> 1
-        else -> 2
-    }
-}
+internal val ThemePalettes = listOf(
+    ThemePalette.Glacier, ThemePalette.Lagoon, ThemePalette.Iris, ThemePalette.Orchid,
+    ThemePalette.Ruby, ThemePalette.Jade, ThemePalette.Monochrome,
+)

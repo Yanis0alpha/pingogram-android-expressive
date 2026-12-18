@@ -11,6 +11,7 @@ import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.domain.repository.AppearanceRepository
 import kotlinx.coroutines.channels.BufferOverflow
@@ -51,8 +52,8 @@ class FakeAppearanceRepository(
 
     override suspend fun setColorSource(source: ColorSource) = change { it.copy(colorSource = source) }
 
-    override suspend fun setPalette(palette: ThemePalette) =
-        change { it.copy(palette = palette, colorSource = ColorSource.Basic) }
+    override suspend fun setPalette(palette: ThemePalette, manual: ManualColor?) =
+        change { it.copy(palette = palette, manualColor = manual, colorSource = ColorSource.Basic) }
 
     override suspend fun setContrast(contrast: Contrast) = change { it.copy(contrast = contrast) }
 

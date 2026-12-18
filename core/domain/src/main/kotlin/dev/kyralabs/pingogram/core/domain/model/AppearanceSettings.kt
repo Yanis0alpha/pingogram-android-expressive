@@ -23,7 +23,13 @@ data class AppearanceSettings(
     val amoled: Boolean = false,
     val chat: ChatAppearance = ChatAppearance(),
     val chatWallpaperSeeds: ChatWallpaperSeeds = ChatWallpaperSeeds(),
+    val manualColor: ManualColor? = null,
 ) {
     /** Whether the colors are Material You's, from the phone's wallpaper. */
     val dynamicColor: Boolean get() = colorSource == ColorSource.PhoneWallpaper
 }
+
+/** Opaque sRGB seed plus its Material palette recipe. */
+data class ManualColor(val seed: Int, val style: PaletteStyle = PaletteStyle.Vibrant)
+
+enum class PaletteStyle { Tonal, Vibrant, Expressive, Fidelity, Neutral, Monochrome }

@@ -435,6 +435,7 @@ class MainActivity : ComponentActivity() {
             themeMode = settings.themeMode,
             dynamicColor = settings.dynamicColor,
             palette = settings.palette,
+            manualColor = settings.manualColor,
             contrast = settings.contrast,
             amoled = settings.amoled,
             chat = settings.chat,

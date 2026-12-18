@@ -105,7 +105,7 @@ internal fun AppearanceContent(
                 contrast = systemContrast ?: settings.contrast,
                 followsSystem = systemContrast != null,
                 fallbackTheme =
-                    ColorThemeOption.Palette(settings.palette).takeIf {
+                    ColorThemeOption.Palette(settings.palette, settings.manualColor).takeIf {
                         wallpaperSchemes != null && settings.dynamicColor && settings.contrast != Contrast.Standard
                     },
                 shapes = shapes,

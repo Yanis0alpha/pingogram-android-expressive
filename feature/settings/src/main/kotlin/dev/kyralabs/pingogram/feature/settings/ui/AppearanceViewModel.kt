@@ -160,7 +160,7 @@ class AppearanceViewModel
             when (option) {
                 ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
                 ColorThemeOption.ChatWallpaper -> appearanceRepository.setColorSource(ColorSource.ChatWallpaper)
-                is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
+                is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette, option.manual)
             }
 
         /** Saves an [event] about how the chat list looks. */
@@ -197,7 +197,7 @@ class AppearanceViewModel
                     { appearanceRepository.setAmoled(target.amoled) },
                     { appearanceRepository.setContrast(target.contrast) },
                     // A palette makes basic colors the source; the source after it says whether it stays so.
-                    { appearanceRepository.setPalette(target.palette) },
+                    { appearanceRepository.setPalette(target.palette, target.manualColor) },
                     { appearanceRepository.setColorSource(target.colorSource) },
                     { appearanceRepository.setChatTextScale(target.chat.textScale) },
                     { appearanceRepository.setBubbleCorners(target.chat.bubbleCorners) },

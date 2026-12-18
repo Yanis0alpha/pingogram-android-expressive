@@ -5,6 +5,7 @@ import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.domain.model.ManualColor
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import kotlinx.coroutines.flow.Flow
 
@@ -30,7 +31,7 @@ interface AppearanceRepository : ChatAppearanceRepository {
      * Saves [palette] as the color theme and makes it the color source ([ColorSource.Basic]), in one write, so the
      * theme never shows the one without the other; fails as [setThemeMode] does.
      */
-    suspend fun setPalette(palette: ThemePalette): Outcome<Unit>
+    suspend fun setPalette(palette: ThemePalette, manual: ManualColor? = null): Outcome<Unit>
 
     /** Saves [contrast]; fails as [setThemeMode] does. */
     suspend fun setContrast(contrast: Contrast): Outcome<Unit>
